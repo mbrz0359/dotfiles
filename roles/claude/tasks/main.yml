@@ -56,3 +56,13 @@
     dest: /etc/claude-code/managed-settings.d/
     mode: "0644"
   become: true
+
+# managed-settings.d/<group>.json applies to the hosts in that group
+- name: Install Claude group settings
+  ansible.builtin.copy:
+    src: "managed-settings.d/{{ item }}.json"
+    dest: /etc/claude-code/managed-settings.d/
+    mode: "0644"
+  become: true
+  loop: "{{ group_names }}"
+  when: (role_path ~ '/files/managed-settings.d/' ~ item ~ '.json') is file
