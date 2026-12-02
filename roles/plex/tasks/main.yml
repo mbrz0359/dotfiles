@@ -10,7 +10,7 @@
 - name: Deploy Plex
   community.docker.docker_container:
     name: plex
-    image: linuxserver/plex:1.43.5
+    image: linuxserver/plex:1.43.6
     network_mode: host
     volumes:
       - "{{ ansible_docker_dir }}/plex/config:/config"
