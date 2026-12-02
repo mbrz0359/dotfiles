@@ -8,6 +8,7 @@
     - apps
     - claude
     - cli-tools
+    - docker
     - fonts
     - git
     - gnome
@@ -27,12 +28,6 @@
     - etc-hosts
     - syncthing
     - unit-status
-
-- name: Work
-  hosts: work
-  gather_facts: false
-  roles:
-    - docker
 
 - name: Raspberry Pi
   hosts: pi

@@ -16,6 +16,13 @@
       - docker-compose-plugin
   become: true
 
+- name: Enable docker service
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true
+  become: true
+
 - name: Add user to docker group
   ansible.builtin.user:
     append: true
