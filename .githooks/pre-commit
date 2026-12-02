@@ -1,3 +1,18 @@
 #!/usr/bin/env bash
+set -eu
+
+# Keep encrypted files encrypted: the repository is public
+is_vault() {
+  [ "$(git show "$1" 2>/dev/null | head -c 14)" = '$ANSIBLE_VAULT' ]
+}
+status=0
+while IFS= read -r -d '' path; do
+  if is_vault "HEAD:$path" && ! is_vault ":$path"; then
+    echo "pre-commit: $path is encrypted in HEAD but staged as plaintext" >&2
+    status=1
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=M)
+[ "$status" -eq 0 ] || exit 1
+
 # Lint like CI before each commit, without the vault password (see AGENTS.md)
 exec env -u ANSIBLE_VAULT_IDENTITY_LIST ansible-lint --offline

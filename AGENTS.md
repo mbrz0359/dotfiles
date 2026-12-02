@@ -41,8 +41,14 @@ export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
 
 ## Secrets
 
-- Secrets are inline `!vault` values in `group_vars`. LAN IP addresses count as
+- Secrets are inline `!vault` values in `group_vars`, or whole encrypted files under
+  `roles/*/files/` (`git grep -l '^\$ANSIBLE_VAULT'`). LAN IP addresses count as
   secrets (see `lan_hosts`).
+- Encrypt any file that names my employer or its products. Lists of public tools,
+  like `cli-tools-work.toml`, stay plaintext. Commit messages and comments
+  for an encrypted file describe the change generically ("Update a work Claude skill"),
+  not its content. `.githooks/pre-commit` rejects a file staged without encryption
+  when `HEAD` has it encrypted.
 - Network exposure is private too: which services the tunnel or the internet can
   reach, and how. Comments and commit messages give reasons in generic terms
   ("the image gets security rebuilds").
