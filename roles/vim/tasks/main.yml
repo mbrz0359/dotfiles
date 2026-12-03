@@ -11,21 +11,21 @@
     dest: "{{ ansible_facts['user_dir'] }}/.config/ideavim/"
     mode: "0644"
 
-- name: Copy init.vim
+# nvim stops with an error when init.vim and init.lua are both there
+- name: Remove old vim-plug config
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/{{ item }}"
+    state: absent
+  loop:
+    - .config/nvim/init.vim
+    - .config/nvim/plugged
+    - .local/share/nvim/site/autoload
+
+# lazy.nvim rewrites lazy-lock.json on update: update plugins in the repo
+- name: Copy nvim configuration
   ansible.builtin.copy:
-    src: "init.vim"
+    src: "nvim/"
     dest: "{{ ansible_facts['user_dir'] }}/.config/nvim/"
     mode: "0644"
+    directory_mode: "0755"
   notify: Update nvim plugins
-
-- name: Create autoload directory
-  ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/.local/share/nvim/site/autoload"
-    state: directory
-    mode: "0750"
-
-- name: Install vim-plug
-  ansible.builtin.get_url:
-    url: "https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim"
-    dest: "{{ ansible_facts['user_dir'] }}/.local/share/nvim/site/autoload/plug.vim"
-    mode: "0644"
