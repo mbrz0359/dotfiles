@@ -9,3 +9,18 @@
   loop:
     - { name: user.name, value: "{{ git_user_name }}" }
     - { name: user.email, value: "{{ git_user_email }}" }
+
+# delta comes from mise (cli-tools role)
+- name: Use delta as git pager
+  community.general.git_config:
+    name: "{{ item.name }}"
+    scope: global
+    value: "{{ item.value }}"
+  loop_control:
+    label: "{{ item.name }}"
+  loop:
+    - { name: core.pager, value: delta }
+    - { name: interactive.diffFilter, value: delta --color-only }
+    - { name: delta.navigate, value: "true" }
+    - { name: delta.side-by-side, value: "true" }
+    - { name: merge.conflictStyle, value: zdiff3 }

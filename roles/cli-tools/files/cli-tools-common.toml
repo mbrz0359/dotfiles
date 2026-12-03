@@ -1,10 +1,12 @@
 [tools]
 bat = 'latest'
 cosign = 'latest'
+delta = 'latest'
 fd = 'latest'
 fzf = 'latest'
 github-cli = 'latest'
 just = 'latest'
+lazygit = 'latest'
 lsd = 'latest'
 markdownlint-cli2 = 'latest'
 node = 'lts'
