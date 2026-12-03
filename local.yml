@@ -13,6 +13,7 @@
     - git
     - gnome
     - k8s-cli-tools
+    - lazygit
     - morewaita
     - vim
     - zellij

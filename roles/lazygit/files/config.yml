@@ -1,0 +1,14 @@
+---
+git:
+  diffRenderers:
+    # The git config turns on delta's side-by-side view. Use it only when the
+    # diff view is at least 160 columns wide.
+    - command: delta --{{colorScheme}} --paging=never --width={{width}} --side-by-side=160
+
+customCommands:
+  # Show the selected commit full screen in delta and less, as git show does
+  - key: D
+    context: commits
+    command: git show {{.SelectedCommit.Hash}}
+    output: terminal
+    description: Show commit in delta
