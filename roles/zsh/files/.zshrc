@@ -52,7 +52,8 @@ alias lt='ls --tree'
 unalias gh &>/dev/null # Alias created by git plugin interferes with github-cli
 
 # Env variables
-EDITOR=nvim
+export EDITOR=nvim
+export VISUAL=nvim
 
 # All custom functions
 for file in $HOME/.config/zsh/*.zsh; do
