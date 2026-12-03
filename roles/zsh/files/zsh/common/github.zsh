@@ -5,7 +5,7 @@ function my-open-prs {
           --jq '"#Review\n" + (map("\(.title)\n\(.url)") | join("\n\n"))'
 }
 
-# Check out a GitHub PR and open its commits in lazygit.
+# Check out a GitHub PR and review its commits one by one in nvim (Diffview).
 # Usage: review-pr <PR link or number>
 function review-pr {
   local pr=${1:?usage: review-pr <PR link or number>}
@@ -20,5 +20,9 @@ function review-pr {
       fi
     fi
   fi
-  gh pr checkout $pr && lazygit log
+  gh pr checkout $pr || return
+  local base
+  base=$(gh pr view $pr --json baseRefName -q .baseRefName) || return
+  git fetch -q origin $base || return
+  nvim +"DiffviewFileHistory --range=origin/$base..HEAD"
 }
