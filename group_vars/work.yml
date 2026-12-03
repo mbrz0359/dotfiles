@@ -9,6 +9,8 @@ gnome_group_preferences:
   - { key: /org/gnome/mutter/dynamic-workspaces, value: "false" }
   - { key: /org/gnome/desktop/wm/preferences/num-workspaces, value: "9" }
 
+k8s_cli_tools_helm_unittest: true
+
 git_user_email: !vault |
   $ANSIBLE_VAULT;1.1;AES256
   30316433306632666133326232363065383933323564333439336632636132643761303232636531

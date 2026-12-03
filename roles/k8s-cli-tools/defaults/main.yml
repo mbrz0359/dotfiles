@@ -1,0 +1,6 @@
+---
+# group_vars/<group>.yml turns it on for the hosts that need it
+k8s_cli_tools_helm_unittest: false
+
+# renovate: datasource=github-releases depName=helm-unittest/helm-unittest
+k8s_cli_tools_helm_unittest_version: v1.3.0

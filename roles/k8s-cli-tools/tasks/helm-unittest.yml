@@ -1,0 +1,29 @@
+---
+# helm comes from mise, so the tasks run it through `mise exec`
+- name: Read installed Helm plugins
+  ansible.builtin.command: mise exec -- helm plugin list
+  register: k8s_cli_tools_helm_plugins
+  changed_when: false
+  check_mode: false
+
+# `helm plugin install` fails when the plugin is there, and `helm plugin
+# update` can't pick a version, so a version change reinstalls it
+- name: Set installed helm-unittest version
+  ansible.builtin.set_fact:
+    k8s_cli_tools_helm_unittest_installed: >-
+      {{ k8s_cli_tools_helm_plugins.stdout | regex_search('^unittest\s+(\S+)', '\1', multiline=True) | default([''], true) | first }}
+
+- name: Remove other helm-unittest version
+  ansible.builtin.command: mise exec -- helm plugin uninstall unittest
+  when:
+    - k8s_cli_tools_helm_unittest_installed | length > 0
+    - k8s_cli_tools_helm_unittest_installed != k8s_cli_tools_helm_unittest_version | regex_replace('^v', '')
+  changed_when: true
+
+# Helm 4 can't verify a plugin installed from git, so it needs --verify=false
+- name: Install helm-unittest
+  ansible.builtin.command: >-
+    mise exec -- helm plugin install https://github.com/helm-unittest/helm-unittest.git
+    --version {{ k8s_cli_tools_helm_unittest_version }} --verify=false
+  when: k8s_cli_tools_helm_unittest_installed != k8s_cli_tools_helm_unittest_version | regex_replace('^v', '')
+  changed_when: true

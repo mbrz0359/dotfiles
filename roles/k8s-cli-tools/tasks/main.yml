@@ -14,3 +14,7 @@
   loop: "{{ ['common'] + group_names }}"
   when: (role_path ~ '/files/k8s-cli-tools-' ~ item ~ '.toml') is file
   notify: Mise install
+
+- name: Helm unittest plugin
+  ansible.builtin.import_tasks: helm-unittest.yml
+  when: k8s_cli_tools_helm_unittest
