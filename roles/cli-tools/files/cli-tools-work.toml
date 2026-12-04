@@ -1,6 +1,5 @@
 [tools]
 act = 'latest'
-actionlint = 'latest'
 'aqua:dependabot/cli' = 'latest'
 bats = 'latest'
 crane = 'latest'
