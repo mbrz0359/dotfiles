@@ -8,6 +8,19 @@ return {
     keys = {
       { "<leader>gv", "<cmd>DiffviewToggle<cr>", desc = "Diffview Toggle" },
     },
-    opts = {},
+    opts = {
+      view = {
+        -- Show added and deleted files in one window, not next to an empty
+        -- pane. g<C-x> switches the panes between side by side and stacked.
+        one_sided_layout = "raw",
+      },
+      hooks = {
+        -- LazyVim turns off 'wrap' globally, and diff mode turns it off too
+        diff_buf_win_enter = function()
+          vim.opt_local.wrap = true
+          vim.opt_local.linebreak = true
+        end,
+      },
+    },
   },
 }
