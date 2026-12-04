@@ -31,3 +31,4 @@
   notify:
     - Update nvim plugins
     - Compile nvim spell file
+    - Install nvim language servers
