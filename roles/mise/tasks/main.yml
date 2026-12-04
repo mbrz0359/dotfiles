@@ -25,6 +25,13 @@
       args:
         creates: "{{ ansible_facts['user_dir'] }}/.local/bin/mise"
 
+# self_update.auto runs only now and then. A tool that is new in the registry
+# needs a recent mise before the "Mise install" handler runs.
+- name: Update mise
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.local/bin/mise self-update -y"
+  register: mise_self_update
+  changed_when: "'Updated mise' in mise_self_update.stdout"
+
 # In conf.d, so `mise use -g` can still write tools to config.toml
 - name: Configure mise settings
   ansible.builtin.copy:
