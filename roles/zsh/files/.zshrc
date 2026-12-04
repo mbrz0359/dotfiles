@@ -52,6 +52,8 @@ alias lt='ls --tree'
 unalias gh &>/dev/null # Alias created by git plugin interferes with github-cli
 
 # Env variables
+typeset -U path
+path=($HOME/.local/share/dotfiles/bin $path) # scripts role
 export EDITOR=nvim
 export VISUAL=nvim
 

@@ -1,0 +1,6 @@
+---
+# Not ~/.local/bin, where other tools put files: the role owns this directory.
+# .zshrc adds it to PATH.
+scripts_dir: "{{ ansible_facts['user_dir'] }}/.local/share/dotfiles/bin"
+# Folders of files/bin/ that apply to this host
+scripts_sources: "{{ ['common'] + group_names + [inventory_hostname] }}"
