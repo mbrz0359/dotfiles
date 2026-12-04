@@ -3,3 +3,14 @@
 - name: Update nvim plugins
   ansible.builtin.command: nvim --headless "+Lazy! restore" +qa
   changed_when: true
+
+# nvim reads the compiled .spl file, not the .add word list the role copies
+- name: Compile nvim spell file
+  ansible.builtin.command:
+    argv:
+      - nvim
+      - --clean
+      - --headless
+      - "+mkspell! {{ ansible_facts['user_dir'] }}/.config/nvim/spell/en.utf-8.add"
+      - +qa
+  changed_when: true

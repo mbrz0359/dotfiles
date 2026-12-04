@@ -28,4 +28,6 @@
     dest: "{{ ansible_facts['user_dir'] }}/.config/nvim/"
     mode: "0644"
     directory_mode: "0755"
-  notify: Update nvim plugins
+  notify:
+    - Update nvim plugins
+    - Compile nvim spell file

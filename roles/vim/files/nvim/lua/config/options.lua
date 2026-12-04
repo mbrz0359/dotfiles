@@ -7,6 +7,14 @@ vim.opt.scrolloff = 5
 -- Copy to the system clipboard only with Y (see keymaps.lua), as in IdeaVim
 vim.opt.clipboard = ""
 
+-- zg adds a word to this host's list, which the playbook leaves alone. 2zg
+-- adds it to the shared list from the repo, which the next playbook run
+-- overwrites: add the word to the repo's encrypted list to keep it.
+vim.opt.spellfile = {
+  vim.fn.stdpath("config") .. "/spell/local.utf-8.add",
+  vim.fn.stdpath("config") .. "/spell/en.utf-8.add",
+}
+
 -- ansible-vault edit opens the decrypted file from ~/.ansible/tmp. Keep no
 -- copy of it on disk: no undo, swap or backup file, and no ShaDa, which
 -- stores registers and history.
