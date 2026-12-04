@@ -39,6 +39,9 @@ export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
   Like CI, it runs without the vault password: with it, the parallel syntax checks
   query the keyring and fail at random.
   Do a `--check` run against ayem for changes to the `pi` play.
+- Install tools only through the playbook: add the tool to the right
+  `cli-tools-<group>.toml`, then ask me to run the playbook, and test the tool
+  after that run. It is not on `PATH` before then: its mise shim refuses to run.
 
 ## Secrets
 
