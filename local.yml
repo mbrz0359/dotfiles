@@ -28,6 +28,7 @@
     - backup
     - coolercontrol
     - etc-hosts
+    - libvirt
     - syncthing
     - unit-status
 

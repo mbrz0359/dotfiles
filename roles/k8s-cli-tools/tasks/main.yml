@@ -15,6 +15,15 @@
   when: (role_path ~ '/files/k8s-cli-tools-' ~ item ~ '.toml') is file
   notify: Mise install
 
+# kind clusters with several nodes run out of inotify instances at the default 128
+- name: Raise inotify instance limit for kind
+  ansible.builtin.copy:
+    content: "fs.inotify.max_user_instances = 512\n"
+    dest: /etc/sysctl.d/90-kind.conf
+    mode: "0644"
+  become: true
+  notify: Load kind sysctl
+
 - name: Helm unittest plugin
   ansible.builtin.import_tasks: helm-unittest.yml
   when: k8s_cli_tools_helm_unittest

@@ -1,0 +1,29 @@
+---
+# KVM VMs managed with virsh/virt-install, without the virt-manager GUI
+- name: Install libvirt and KVM
+  ansible.builtin.package:
+    name:
+      - libvirt-client
+      - libvirt-daemon-config-network
+      - libvirt-daemon-kvm
+      - virt-install
+  become: true
+
+- name: Enable libvirt daemons
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - virtnetworkd.socket
+    - virtqemud.socket
+    - virtstoraged.socket
+  become: true
+
+# Lets virsh use qemu:///system without sudo
+- name: Add user to libvirt group
+  ansible.builtin.user:
+    append: true
+    groups: libvirt
+    name: "{{ ansible_facts['user_id'] }}"
+  become: true

@@ -1,0 +1,5 @@
+---
+- name: Load kind sysctl
+  ansible.builtin.command: sysctl -p /etc/sysctl.d/90-kind.conf
+  changed_when: true
+  become: true
