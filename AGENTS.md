@@ -32,10 +32,13 @@ export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
   (`hosts` sets a local connection for it). Ask me to run it in my own terminal;
   `!` can't read the password.
 - CI (`.github/workflows/ci.yml`) runs `ansible-lint` (profile `production`, see
-  `.ansible-lint`; it includes the syntax check) and the Renovate config validator, in a
-  `fedora:45` container with Fedora's `ansible-core` and `python3-ansible-lint`.
-  `.githooks/pre-commit` runs the same lint before each commit (enabled by
-  `git config core.hooksPath .githooks`), with the same packages, installed by dnf.
+  `.ansible-lint`; it includes the syntax check), `markdownlint-cli2` (see
+  `.markdownlint-cli2.yaml`; it skips vault-encrypted files) and the Renovate config
+  validator, in a `fedora:45` container with Fedora's `ansible-core`,
+  `python3-ansible-lint` and `markdownlint-cli2`.
+  `.githooks/pre-commit` runs the same lints before each commit (enabled by
+  `git config core.hooksPath .githooks`): ansible-lint from the same dnf packages,
+  markdownlint-cli2 from mise.
   Like CI, it runs without the vault password: with it, the parallel syntax checks
   query the keyring and fail at random.
   Do a `--check` run against ayem for changes to the `pi` play.

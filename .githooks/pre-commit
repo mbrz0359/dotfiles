@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -eu
+set -eu -o pipefail
 
 # Keep encrypted files encrypted: the repository is public
 is_vault() {
@@ -14,5 +14,7 @@ while IFS= read -r -d '' path; do
 done < <(git diff --cached --name-only -z --diff-filter=M)
 [ "$status" -eq 0 ] || exit 1
 
-# Lint like CI before each commit, without the vault password (see AGENTS.md)
+# Lint like CI before each commit. Vault-encrypted files aren't Markdown until decrypted.
+git grep -Lz '^\$ANSIBLE_VAULT' -- '*.md' | xargs -0r markdownlint-cli2
+# Without the vault password (see AGENTS.md)
 exec env -u ANSIBLE_VAULT_IDENTITY_LIST ansible-lint --offline

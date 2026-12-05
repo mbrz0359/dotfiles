@@ -1,0 +1,6 @@
+---
+config:
+  # Like .yamllint: prose stays on one line, editors wrap it
+  MD013: false
+  # CLAUDE.md files start with an import or a section, not a title
+  MD041: false
