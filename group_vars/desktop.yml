@@ -16,6 +16,9 @@ apps_group_flatpaks:
 # reach. A user unit can't notify through unit-status.
 backup_scope: user
 
+# libvirt VMs need forwarding through the host
+docker_ip_forward_no_drop: true
+
 # Fedora's package, so it runs on the system Python and ansible-core
 cli_tools_group_packages:
   - python3-ansible-lint

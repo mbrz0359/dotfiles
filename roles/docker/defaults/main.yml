@@ -1,0 +1,4 @@
+---
+# group_vars/<group>.yml turns it on for hosts that also route traffic for others,
+# such as libvirt VMs: Docker otherwise sets the FORWARD policy to DROP
+docker_ip_forward_no_drop: false

@@ -29,3 +29,24 @@
     groups: docker
     name: "{{ ansible_facts['user_id'] }}"
   become: true
+
+# https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-on-a-router
+- name: Stop docker from dropping forwarded packets
+  when: docker_ip_forward_no_drop
+  block:
+    - name: Configure docker to keep the FORWARD policy
+      ansible.builtin.copy:
+        content: "{{ {'ip-forward-no-drop': true} | to_nice_json }}\n"
+        dest: /etc/docker/daemon.json
+        mode: "0644"
+      become: true
+      notify: Restart docker
+
+    # Docker does not undo a DROP policy that it set before
+    - name: Accept forwarded packets by default
+      ansible.builtin.iptables:
+        chain: FORWARD
+        policy: ACCEPT
+        ip_version: "{{ item }}"
+      loop: [ipv4, ipv6]
+      become: true
