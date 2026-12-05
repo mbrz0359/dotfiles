@@ -3,6 +3,15 @@
 - name: Fedora
   hosts: fedora
   gather_subset: [min]
+  # Local hosts run whatever --limit names, so a wrong name applies another
+  # host's files. Failing here also drops the host from the later plays.
+  pre_tasks:
+    - name: Check that the inventory name matches this machine
+      ansible.builtin.assert:
+        that: ansible_facts['hostname'] == inventory_hostname
+        fail_msg: "This is {{ ansible_facts['hostname'] }}, not {{ inventory_hostname }}. Check --limit."
+        quiet: true
+      tags: always
   roles:
     - adw-gtk3
     - apps
