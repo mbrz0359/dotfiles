@@ -49,6 +49,16 @@
   loop: "{{ group_names }}"
   when: (role_path ~ '/files/skills/' ~ item) is directory
 
+# rules/<group>/ applies to the hosts in that group
+- name: Install Claude rules
+  ansible.builtin.copy:
+    src: "rules/{{ item }}/"
+    dest: "{{ ansible_facts['user_dir'] }}/.claude/rules/"
+    mode: "0644"
+    directory_mode: "0755"
+  loop: "{{ group_names }}"
+  when: (role_path ~ '/files/rules/' ~ item) is directory
+
 # Claude Code merges every file in managed-settings.d into its settings
 - name: Turn off Claude commit attribution
   ansible.builtin.copy:
