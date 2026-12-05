@@ -50,6 +50,15 @@ backed_up_recently() {
 }
 
 mkdir -p "$state_dir"
+
+# Runs at the same time delete each other's rsync temp files (--delete), so
+# a manual run and the timer take turns.
+exec 9>"$state_dir/lock"
+if ! flock -n 9; then
+  echo "Another rsync-backup is running, waiting for it to finish"
+  flock 9
+fi
+
 failed=0
 
 for dest in "${destinations[@]}"; do
