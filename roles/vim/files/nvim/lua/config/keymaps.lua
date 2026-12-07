@@ -5,3 +5,7 @@
 vim.keymap.set("n", "S", 'diw"0P', { desc = "Replace Word with Yank" })
 
 vim.keymap.set({ "n", "x" }, "Y", '"+y', { desc = "Yank to Clipboard" })
+
+vim.keymap.set("n", "<leader>cv", function()
+  require("config.vault").show_value()
+end, { desc = "Show Vault Value" })

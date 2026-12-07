@@ -33,3 +33,7 @@ if vim.g.ansible_vault_edit then
   vim.opt.writebackup = false
   vim.opt.shadafile = "NONE"
 end
+
+-- Decrypt vault files on open (see vault.lua). Here, not in autocmds.lua,
+-- which loads after the files given on the command line.
+require("config.vault")
