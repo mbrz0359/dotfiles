@@ -14,6 +14,11 @@ for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
   end, { desc = "Go to " .. dir .. " Split or Pane" })
 end
 
+-- Like <leader>bd: keeps the window open
+vim.keymap.set("n", "<A-w>", function()
+  Snacks.bufdelete()
+end, { desc = "Delete Buffer" })
+
 vim.keymap.set("n", "<leader>cv", function()
   require("config.vault").show_value()
 end, { desc = "Show Vault Value" })
