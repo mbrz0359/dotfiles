@@ -4,6 +4,10 @@
 
 vim.opt.scrolloff = 5
 
+-- The login shell, and so $SHELL, is bash. Open zsh in terminals
+-- (<leader>ft), as zellij's default_shell does.
+vim.opt.shell = "zsh"
+
 -- Copy to the system clipboard only with Y (see keymaps.lua), as in IdeaVim
 vim.opt.clipboard = ""
 
