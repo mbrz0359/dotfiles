@@ -67,6 +67,23 @@
     mode: "0644"
   become: true
 
+# Outside ~/.claude, so Claude cannot change its own guard. The script is
+# vault-encrypted: copy decrypts it, and diff would show its content.
+- name: Install the Claude history-rewrite guard hook
+  ansible.builtin.copy:
+    src: hooks/guard-history-rewrite.sh
+    dest: /usr/local/libexec/claude-code/
+    mode: "0755"
+  become: true
+  diff: false
+
+- name: Turn on the Claude history-rewrite guard hook
+  ansible.builtin.copy:
+    src: managed-settings.d/guard-history-rewrite.json
+    dest: /etc/claude-code/managed-settings.d/
+    mode: "0644"
+  become: true
+
 # managed-settings.d/<group>.json applies to the hosts in that group
 - name: Install Claude group settings
   ansible.builtin.copy:
