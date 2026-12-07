@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
   "runtime.version": "LuaJIT",
   "workspace.library": [
-    "$VIMRUNTIME/lua",
+    "/usr/share/nvim/runtime/lua",
     "~/.local/share/nvim/lazy/lazy.nvim/lua",
     "~/.local/share/nvim/lazy/LazyVim/lua",
     "~/.local/share/nvim/lazy/snacks.nvim/lua"
