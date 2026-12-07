@@ -18,5 +18,14 @@ done < <(git diff --cached --name-only -z --diff-filter=M)
 git grep -Lz '^\$ANSIBLE_VAULT' -- '*.md' | xargs -0r markdownlint-cli2
 # Lua formatting, only here and not in CI. The stylua.toml next to the Lua files sets their style.
 git ls-files -z '*.lua' | xargs -0r stylua --check
+# Lua lint and type check of the nvim config, also only here: the library is nvim's
+# runtime and the installed plugins (roles/vim/tests/luarc.json). Only when Lua changes,
+# as it takes a few seconds.
+if ! git diff --cached --quiet -- '*.lua' roles/vim/tests/luarc.json; then
+  # Each run replaces the logs of the last one
+  VIMRUNTIME=$(nvim --clean --headless --cmd 'lua io.stdout:write(vim.env.VIMRUNTIME)' +q) \
+    lua-language-server --check=roles/vim/files/nvim --configpath="$PWD/roles/vim/tests/luarc.json" \
+    --checklevel=Warning --check_format=pretty --logpath="${XDG_CACHE_HOME:-$HOME/.cache}/lua-language-server-check"
+fi
 # Without the vault password (see AGENTS.md)
 exec env -u ANSIBLE_VAULT_IDENTITY_LIST ansible-lint --offline
