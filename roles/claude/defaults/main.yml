@@ -3,3 +3,7 @@ claude_plugins:
   - kotlin-lsp@claude-plugins-official
   - lua-lsp@claude-plugins-official
   - mattpocock-skills@claude-plugins-official
+# hooks/<name>.sh with managed-settings.d/<name>.json, which turns it on
+claude_hooks:
+  - guard-history-rewrite
+  - show-commit
