@@ -17,7 +17,7 @@ local function package_names()
     end
   end
   table.sort(names)
-  return vim.fn.uniq(names)
+  return vim.list.unique(names)
 end
 
 local function main()

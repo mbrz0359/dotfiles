@@ -112,7 +112,9 @@ local function decrypt_buffer(ev)
         return
       end
       if reason == "deleted" then
-        return vim.notify(name .. " was deleted", vim.log.levels.WARN)
+        -- Not `return vim.notify(...)`: a truthy return value deletes the autocmd
+        vim.notify(name .. " was deleted", vim.log.levels.WARN)
+        return
       end
       if reason ~= "changed" and reason ~= "conflict" then
         return
