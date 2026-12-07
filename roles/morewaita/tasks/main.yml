@@ -1,10 +1,20 @@
 ---
-- name: Clone MoreWaita
+- name: Clone MoreWaita into the user icon directory
   ansible.builtin.git:
     repo: https://github.com/somepaulo/MoreWaita.git
     depth: 1
-    dest: "{{ ansible_workspace_dir }}/MoreWaita"
-  notify: Install MoreWaita
+    dest: "{{ ansible_facts['user_dir'] }}/.local/share/icons/MoreWaita"
+
+- name: Remove the old MoreWaita clone
+  ansible.builtin.file:
+    path: "{{ ansible_workspace_dir }}/MoreWaita"
+    state: absent
+
+- name: Remove the old system-wide MoreWaita install
+  ansible.builtin.file:
+    path: /usr/share/icons/MoreWaita
+    state: absent
+  become: true
 
 - name: Set MoreWaita as current icon theme
   community.general.dconf:
