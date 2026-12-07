@@ -1,0 +1,14 @@
+# Scripts
+
+These scripts are on `PATH`. When one fits the task, use it instead of writing your own commands. Its header has more details.
+
+{% for name, path in scripts_by_name | dictsort %}
+{%   set head = lookup('ansible.builtin.file', path).splitlines()[:10] %}
+{%   set fields = {} %}
+{%   for key in ['Summary', 'Usage'] %}
+{%     set line = head | select('search', key ~ ':') | list | first | default('') %}
+{%     set _ = fields.update({key: line | regex_replace('^.*?' ~ key ~ ':\\s*', '') | regex_replace('\\s*(\\*/|-->|"""|\'\'\')\\s*$', '')}) %}
+{%   endfor %}
+- `{{ name }}`{% if fields.Summary %}: {{ fields.Summary }}{% endif %}{% if fields.Usage %} Usage: {{ fields.Usage }}{% endif %}
+
+{% endfor %}

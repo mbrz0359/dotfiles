@@ -30,7 +30,19 @@
   loop: "{{ scripts_installed.files }}"
   loop_control:
     label: "{{ item.path | basename }}"
-  when: item.path | basename not in scripts_repo
-  vars:
-    scripts_dirs: "{{ scripts_sources | map('regex_replace', '^', role_path ~ '/files/bin/') | select('directory') }}"
-    scripts_repo: "{{ query('ansible.builtin.fileglob', *(scripts_dirs | map('regex_replace', '$', '/*'))) | map('basename') }}"
+  when: item.path | basename not in scripts_by_name
+
+- name: Create Claude rules directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.claude/rules"
+    state: directory
+    mode: "0755"
+
+# Lists each script with the Summary: and Usage: lines from its header, so
+# agents know the scripts exist. No diff, as for the scripts.
+- name: Install the script index for Claude
+  ansible.builtin.template:
+    src: scripts.md.j2
+    dest: "{{ ansible_facts['user_dir'] }}/.claude/rules/scripts.md"
+    mode: "0644"
+  diff: false
