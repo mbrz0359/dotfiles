@@ -5,7 +5,8 @@
 # The Lua file runs after startup and after VeryLazy, which loads keymaps.lua and
 # never fires without a UI. It returns the value to print (through vim.inspect).
 # An error prints "ERROR: ..." and exits 1. Wait for slow work, such as LSP
-# attach, inside the Lua file with vim.wait(ms, condition).
+# attach, inside the Lua file with vim.wait(ms, condition). nvim stops after
+# NVIM_HEADLESS_TIMEOUT seconds (default 120).
 #
 # The config is a copy (lazy.nvim can rewrite lazy-lock.json), with its own
 # state directory and no ShaDa. Plugins, Mason tools and treesitter parsers come
@@ -30,8 +31,13 @@ vim.schedule(function()
 end)
 EOF
 
+# mise (java.lua runs `mise where`) must keep the real config and state: with
+# other directories it finds no JDKs and can prune real installs.
+export MISE_CONFIG_DIR=${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}
+export MISE_STATE_DIR=${MISE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mise}
+
 NVIM_HEADLESS_LUA=$lua NVIM_HEADLESS_OUT=$tmp/out XDG_CONFIG_HOME=$tmp/config XDG_STATE_HOME=$tmp/state \
-  timeout 120 nvim --headless -i NONE "$@" -c "luafile $tmp/run.lua" >/dev/null 2>&1 || true
+  timeout "${NVIM_HEADLESS_TIMEOUT:-120}" nvim --headless -i NONE "$@" -c "luafile $tmp/run.lua" >/dev/null 2>&1 || true
 
 if [[ ! -f $tmp/out ]]; then
   echo "nvim stopped without a result (timeout or crash)" >&2
