@@ -15,19 +15,44 @@ local function diffview_commit(picker, item)
   vim.cmd("DiffviewOpen " .. table.concat(args, " "))
 end
 
+-- In the explorer, opening a folder also opens each folder under it that is
+-- the only entry of its parent, such as the package folders of a Java project
+-- (com/example/app). Other items get the explorer's own confirm.
+local function explorer_open_chain(picker, item, action)
+  local actions = require("snacks.explorer.actions")
+  local Tree = require("snacks.explorer.tree")
+  local node = item and item.dir and Tree:find(item.file)
+  if not node or node.open or picker.input.filter.meta.searching then
+    return actions.actions.confirm(picker, item, action)
+  end
+  while true do
+    Tree:expand(node)
+    local children = vim.tbl_values(node.children)
+    if #children ~= 1 or not children[1].dir then
+      break
+    end
+    node = children[1]
+  end
+  Tree:open(node.path)
+  actions.update(picker, { refresh = true })
+end
+
 return {
   {
     "folke/snacks.nvim",
     opts = {
       picker = {
-        actions = { diffview_commit = diffview_commit },
+        actions = { diffview_commit = diffview_commit, explorer_open_chain = explorer_open_chain },
         sources = {
           -- Show dotfiles such as .github. Snacks still leaves out .git. zellij
           -- takes Alt+h, so the picker's toggle doesn't work.
           files = { hidden = true },
           grep = { hidden = true },
           grep_word = { hidden = true },
-          explorer = { hidden = true },
+          explorer = {
+            hidden = true,
+            win = { list = { keys = { ["<CR>"] = "explorer_open_chain", ["l"] = "explorer_open_chain" } } },
+          },
           -- Enter opens the commit in Diffview, not git checkout. In the file
           -- log, git checkout would overwrite the file with the old version.
           git_log = { confirm = "diffview_commit" },
