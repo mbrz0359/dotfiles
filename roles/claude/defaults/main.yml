@@ -1,3 +1,4 @@
 ---
 claude_plugins:
+  - kotlin-lsp@claude-plugins-official
   - mattpocock-skills@claude-plugins-official
