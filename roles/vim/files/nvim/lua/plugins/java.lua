@@ -11,6 +11,37 @@ local function jdk(version)
   end
 end
 
+-- java/buildWorkspace result
+local build_status = { failed = 0, succeeded = 1, with_error = 2, cancelled = 3 }
+
+---@param run fun() test command of jdtls.dap
+---@return fun() run after all files are saved and jdtls built the workspace
+local function with_build(run)
+  return function()
+    local buf = vim.api.nvim_get_current_buf()
+    local client = vim.lsp.get_clients({ bufnr = buf, name = "jdtls" })[1]
+    if not client then
+      vim.notify("jdtls is not attached: tests not run", vim.log.levels.ERROR)
+      return
+    end
+    vim.cmd("silent! wall")
+    -- A jdtls method, not in nvim's list of LSP methods. false: incremental build.
+    ---@diagnostic disable-next-line: param-type-mismatch
+    client:request("java/buildWorkspace", false, function(err, result)
+      if err or result == build_status.failed or result == build_status.cancelled then
+        vim.notify("jdtls build failed: tests not run. See :JdtCompile full", vim.log.levels.ERROR)
+        return
+      end
+      if result == build_status.with_error then
+        vim.notify("The workspace has compile errors (Space x X)", vim.log.levels.WARN)
+      end
+      if vim.api.nvim_get_current_buf() == buf then
+        run()
+      end
+    end, buf)
+  end
+end
+
 return {
   {
     "mfussenegger/nvim-jdtls",
@@ -30,6 +61,21 @@ return {
         end
       end
       opts.settings.java.configuration = { runtimes = runtimes }
+
+      -- The lang.java test mappings run the compiled classes in target/, which
+      -- jdtls updates only when a file is saved. An unsaved change, or a build
+      -- that did not finish, runs the old test, and it passes. Save all files
+      -- and build the workspace first.
+      opts.on_attach = function(args)
+        local jdtls_dap = require("jdtls.dap")
+        require("which-key").add({
+          mode = "n",
+          buffer = args.buf,
+          { "<leader>tt", with_build(jdtls_dap.test_class), desc = "Run All Test" },
+          { "<leader>tr", with_build(jdtls_dap.test_nearest_method), desc = "Run Nearest Test" },
+          { "<leader>tT", with_build(jdtls_dap.pick_test), desc = "Run Test" },
+        })
+      end
     end,
   },
 }
