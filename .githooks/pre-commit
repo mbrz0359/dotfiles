@@ -16,5 +16,7 @@ done < <(git diff --cached --name-only -z --diff-filter=M)
 
 # Lint like CI before each commit. Vault-encrypted files aren't Markdown until decrypted.
 git grep -Lz '^\$ANSIBLE_VAULT' -- '*.md' | xargs -0r markdownlint-cli2
+# Lua formatting, only here and not in CI. The stylua.toml next to the Lua files sets their style.
+git ls-files -z '*.lua' | xargs -0r stylua --check
 # Without the vault password (see AGENTS.md)
 exec env -u ANSIBLE_VAULT_IDENTITY_LIST ansible-lint --offline
