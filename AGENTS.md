@@ -45,6 +45,7 @@ export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
 - Install tools only through the playbook: add the tool to the right
   `cli-tools-<group>.toml`, then ask me to run the playbook, and test the tool
   after that run. It is not on `PATH` before then: its mise shim refuses to run.
+- Test changes to the nvim config with `roles/vim/tests/nvim-headless` (see its header).
 
 ## Secrets
 
@@ -56,6 +57,11 @@ export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
   for an encrypted file describe the change generically ("Update a work Claude skill"),
   not its content. `.githooks/pre-commit` rejects a file staged without encryption
   when `HEAD` has it encrypted.
+- To read or change an encrypted file: `ansible-vault decrypt --output <scratch file> <file>`.
+  To change it, edit that copy and `ansible-vault encrypt --output <file> <scratch file>`.
+  Delete the scratch file after.
+- Files for `work` hosts (Claude rules, skills) give an agent there only what it
+  needs: not this repository's name or how I apply the playbook.
 - Network exposure is private too: which services the tunnel or the internet can
   reach, and how. Comments and commit messages give reasons in generic terms
   ("the image gets security rebuilds").

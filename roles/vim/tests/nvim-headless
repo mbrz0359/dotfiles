@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Summary: Run a Lua file in headless nvim with this repo's nvim config, not the installed one, and print what it returns.
+# Usage: roles/vim/tests/nvim-headless LUA_FILE [FILE...]. nvim opens the FILEs as `nvim FILE...` does.
+#
+# The Lua file runs after startup and after VeryLazy, which loads keymaps.lua and
+# never fires without a UI. It returns the value to print (through vim.inspect).
+# An error prints "ERROR: ..." and exits 1. Wait for slow work, such as LSP
+# attach, inside the Lua file with vim.wait(ms, condition).
+#
+# The config is a copy (lazy.nvim can rewrite lazy-lock.json), with its own
+# state directory and no ShaDa. Plugins, Mason tools and treesitter parsers come
+# from ~/.local/share/nvim: a plugin the config adds is installed there.
+set -euo pipefail
+
+lua=$(realpath "${1:?usage: nvim-headless LUA_FILE [FILE...]}")
+shift
+config=$(realpath "$(dirname "$0")/../files/nvim")
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/config" "$tmp/state"
+cp -R "$config" "$tmp/config/nvim"
+
+cat >"$tmp/run.lua" <<'EOF'
+vim.schedule(function()
+  vim.api.nvim_exec_autocmds("User", { pattern = "VeryLazy" })
+  local ok, result = pcall(dofile, vim.env.NVIM_HEADLESS_LUA)
+  local out = ok and vim.inspect(result) or ("ERROR: " .. tostring(result))
+  vim.fn.writefile(vim.split(out, "\n"), vim.env.NVIM_HEADLESS_OUT)
+  vim.cmd("qa!")
+end)
+EOF
+
+NVIM_HEADLESS_LUA=$lua NVIM_HEADLESS_OUT=$tmp/out XDG_CONFIG_HOME=$tmp/config XDG_STATE_HOME=$tmp/state \
+  timeout 120 nvim --headless -i NONE "$@" -c "luafile $tmp/run.lua" >/dev/null 2>&1 || true
+
+if [[ ! -f $tmp/out ]]; then
+  echo "nvim stopped without a result (timeout or crash)" >&2
+  exit 1
+fi
+cat "$tmp/out"
+! grep -q '^ERROR: ' "$tmp/out"
