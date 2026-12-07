@@ -86,6 +86,17 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[^:\\n]+: (?<currentValue>\\S+)"
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "zellij plugins loaded from GitHub release URLs",
+      "managerFilePatterns": [
+        "/(^|/)roles/zellij/files/config\\.kdl$/"
+      ],
+      "matchStrings": [
+        "https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>[^/]+)/"
+      ],
+      "datasourceTemplate": "github-releases"
     }
   ]
 }

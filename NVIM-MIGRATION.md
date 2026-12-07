@@ -132,14 +132,22 @@ The hook scripts are separate `.js` files, so they get full LSP support.
 6. **Mappings**: Map the `ideavimrc` mappings in use to the matching LSP,
    picker (Telescope or fzf-lua) and neotest commands: `gi`, `gt`, `gs`, `ge`,
    `\c`, `\f`, `\r`, `\b`, `<Leader>t`, `<Leader>d`, `<Leader>/` and so on.
-7. **zellij keys**: zellij starts in locked mode but keeps `Alt h/j/k/l`,
-   `Alt n`, `Alt f`, `Alt i/o`, `Alt [/]` and `Alt +/-/=`. Neovim never gets
-   these keys. LazyVim maps `Alt j/k` to move lines, so map that to other keys.
-   The Snacks picker toggles hidden files (`Alt h`), ignored files (`Alt i`)
-   and symlinks (`Alt f`) with zellij keys too. Hidden files are on by default
-   (`lua/plugins/snacks.lua`); map the other toggles to other keys if needed.
-   Add `smart-splits.nvim` (it supports zellij) so `Alt h/j/k/l` moves across
-   Neovim splits and zellij panes alike.
+7. **zellij keys**: zellij starts in locked mode but keeps `Alt n`, `Alt f`,
+   `Alt i/o`, `Alt [/]` and `Alt +/-/=`. Neovim never gets these keys.
+   Done: `Alt h/j/k/l` move across Neovim splits and zellij panes alike.
+   zellij sends them to the `vim-zellij-navigator` plugin, which passes them
+   on when the pane runs `nvim` (`roles/zellij/files/config.kdl`).
+   `smart-splits.nvim` moves between splits and, at the last split, runs
+   `zellij action move-focus(-or-tab)` (`lua/plugins/smart-splits.lua`,
+   mappings in `lua/config/keymaps.lua`). The first use on a host asks to
+   grant the plugin permissions. Still to do:
+   - LazyVim's `Alt j/k` line move is gone: map it to other keys if needed.
+   - The Snacks picker toggles ignored files (`Alt i`) and symlinks
+     (`Alt f`) with zellij keys. Hidden files are on by default; `Alt h`
+     toggles them in the search field again, but not in the result list,
+     where it moves to the left (`lua/plugins/snacks.lua`). The explorer
+     has `H` and `I` for hidden and ignored files. Map the other toggles to
+     other keys if needed.
 8. **Secrets in undo files**: Done: `ansible-vault edit` opens the decrypted
    file from `~/.ansible/tmp/ansible-local-*/`. When Neovim starts with such
    a file, `options.lua` turns off `undofile`, `swapfile`, `backup`,
