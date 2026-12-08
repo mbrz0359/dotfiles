@@ -13,7 +13,7 @@
 - name: Deploy Syncthing
   community.docker.docker_container:
     name: syncthing
-    image: linuxserver/syncthing:2.1.7
+    image: linuxserver/syncthing:2.2.0
     ports:
       - "8384:8384"
       - "22000:22000/tcp"
