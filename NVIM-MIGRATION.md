@@ -56,15 +56,16 @@ The hook scripts are separate `.js` files, so they get full LSP support.
    all files and build with jdtls first: jdtls compiles into `target/` only
    on save, so a test with unsaved changes ran its old code
    (`lua/plugins/java.lua`). Tests run in the debugger, so breakpoints
-   (`Space d b`) stop them. The debugger panels open and close for each
-   run; `lua/plugins/dap.lua` keeps the size of the other windows, such as
-   the explorer. Results: a notification, `✓`/`✗` at the test methods,
-   failures in the quickfix list. This is not neotest: the other `Space t`
-   mappings (neotest) do nothing in Java files.
+   (`Space d b`) stop them. The debugger panels open only when a test
+   stops, and close when it ends; `lua/plugins/dap.lua` keeps the size of
+   the other windows, such as the explorer. Results: a notification
+   with the counts (history: `Space s n`), `✓`/`✗` at the test methods, and
+   the failures in Trouble, which a run with no failures closes. This is
+   not neotest: the other `Space t` mappings (neotest) do nothing in Java
+   files. neotest with `neotest-java` (test tree) was tried and dropped: it
+   runs its own JUnit console jar, not the project's JUnit, and the JUnit 6
+   jar needs Java 17, so JDK 11 projects fail.
    Still to do:
-   - Make Java tests feel closer to IntelliJ: a test tree with results
-     (neotest with `neotest-java`), and results that stay visible after
-     the debugger panels close.
    - Kotlin tests and debugging. kotlin-lsp has no debugger or test runner,
      and the `lang.kotlin` dap configuration needs fwcd's
      `kotlin-debug-adapter`, which is not installed.

@@ -14,7 +14,29 @@ end
 -- java/buildWorkspace result
 local build_status = { failed = 0, succeeded = 1, with_error = 2, cancelled = 3 }
 
----@param run fun() test command of jdtls.dap
+-- jdtls writes the test results to the dap REPL, which closes with the
+-- debugger panels, and puts the failures in the quickfix list without opening
+-- it. Show the counts in a notification (kept in the history, Space s n) and
+-- the failures in Trouble. A run with no failures closes Trouble.
+---@param items vim.quickfix.entry[] failures with a location
+---@param tests { failed: boolean? }[]
+local function after_test(items, tests)
+  local failed = #vim.tbl_filter(function(test)
+    return test.failed
+  end, tests)
+  local trouble = require("trouble")
+  if failed == 0 then
+    vim.notify(("Tests: ✓ %d passed"):format(#tests))
+    trouble.close({ mode = "quickfix" })
+    return
+  end
+  vim.notify(("Tests: ✗ %d failed, ✓ %d passed"):format(failed, #tests - failed), vim.log.levels.ERROR)
+  if #items > 0 then
+    trouble.open({ mode = "quickfix", focus = false })
+  end
+end
+
+---@param run fun(opts: table) test command of jdtls.dap
 ---@return fun() run after all files are saved and jdtls built the workspace
 local function with_build(run)
   return function()
@@ -36,7 +58,7 @@ local function with_build(run)
         vim.notify("The workspace has compile errors (Space x X)", vim.log.levels.WARN)
       end
       if vim.api.nvim_get_current_buf() == buf then
-        run()
+        run({ after_test = after_test })
       end
     end, buf)
   end
