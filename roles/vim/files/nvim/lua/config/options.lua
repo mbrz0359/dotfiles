@@ -4,6 +4,11 @@
 
 vim.opt.scrolloff = 5
 
+-- In a changed line, highlight the changed words, as delta does, not single
+-- characters
+vim.opt.diffopt:remove("inline:char")
+vim.opt.diffopt:append("inline:word")
+
 -- The login shell, and so $SHELL, is bash. Open zsh in terminals
 -- (<leader>ft), as zellij's default_shell does.
 vim.opt.shell = "zsh"

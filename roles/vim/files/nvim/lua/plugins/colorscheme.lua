@@ -52,6 +52,17 @@ local highlights = {
   DiffChange = { bg = "#12404B" },
   DiffDelete = { bg = "#41454B" },
   DiffText = { bg = "#1B5E6E" },
+  -- Diffview's side-by-side panes, red and green as in delta (see
+  -- diffview.lua). The greens keep the hue of DiffAdd, the reds use the hue
+  -- of p.red at a similar lightness. p.comment is too dark on them:
+  -- DiffComment replaces it in the panes.
+  DiffOldLine = { bg = "#5C2326" },
+  DiffOldChange = { bg = "#3F181A" },
+  DiffOldText = { bg = "#6B292C" },
+  DiffNewChange = { bg = "#1D3A27" },
+  DiffNewText = { bg = "#2B553A" },
+  DiffFiller = { fg = p.line_nr },
+  DiffComment = { fg = "#A8A8A8", italic = true },
   DapStoppedLine = { bg = "#264B33" },
   SnacksIndent = { fg = p.line_nr },
   SnacksIndentScope = { fg = p.accent },
