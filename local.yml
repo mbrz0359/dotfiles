@@ -25,7 +25,8 @@
     - lazygit
     - morewaita
     - scripts
-    - vim
+    - role: vim
+      tags: vim
     - zellij
     - zsh
 
