@@ -14,6 +14,24 @@ while IFS= read -r -d '' path; do
 done < <(git diff --cached --name-only -z --diff-filter=M)
 [ "$status" -eq 0 ] || exit 1
 
+# Words from the denylist (see denied-words) in the paths or added lines of
+# staged files. Without textconv, encrypted files stay encrypted in the diff.
+words=$(.githooks/denied-words)
+if [ -n "$words" ]; then
+  while IFS= read -r -d '' path; do
+    found=$({
+      printf '%s\n' "$path"
+      git diff --cached --no-textconv --no-ext-diff -U0 -- "$path" |
+        awk '/^@@/ { hunk = 1; next } hunk && /^\+/ { print substr($0, 2) }'
+    } | grep -ioF -e "$words" | sort -fu | paste -sd, -) || true
+    if [ -n "$found" ]; then
+      echo "pre-commit: $path has denied words: $found" >&2
+      status=1
+    fi
+  done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+  [ "$status" -eq 0 ] || exit 1
+fi
+
 # ansible-lint --offline (at the end) and the playbook use the installed
 # collections: they must be the versions requirements.yml pins
 if ! python3 - <<'EOF'; then

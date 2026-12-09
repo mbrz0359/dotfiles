@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Reject a commit message that has a word from the denylist (see denied-words)
+set -eu -o pipefail
+
+words=$(.githooks/denied-words)
+[ -n "$words" ] || exit 0
+# Without git's comment lines and the diff of commit --verbose
+found=$(sed '/^# -* >8 -*$/,$d' "$1" | grep -v '^#' | grep -ioF -e "$words" | sort -fu | paste -sd, -) || true
+if [ -n "$found" ]; then
+  echo "commit-msg: the message has denied words: $found" >&2
+  exit 1
+fi

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Print the words and phrases that the hooks keep out of this public
+# repository, one on each line. They come from a list outside the repository:
+# one word or phrase on each line, with blank lines and lines that start with
+# # left out. The hooks match them without case. Without the list, the hooks
+# check nothing.
+set -eu
+
+list=${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/denylist
+[ -f "$list" ] || exit 0
+sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' -e '/^#/d' "$list"
