@@ -41,8 +41,10 @@ export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
   markdownlint-cli2 from mise. Only the hook also runs StyLua (mise), a Lua
   formatter, with the `stylua.toml` next to the Lua files, and checks the nvim config
   with lua-language-server (mise, `.luarc.json`, also read by editors and Claude Code).
-  Like CI, it runs without the vault password: with it, the parallel syntax checks
-  query the keyring and fail at random.
+  Like CI, it runs ansible-lint without the vault password: with it, the parallel
+  syntax checks query the keyring and fail at random. Only the hook lints staged
+  encrypted Markdown and scripts: it decrypts them one at a time, then runs
+  markdownlint-cli2 and shellcheck.
   Do a `--check` run against ayem for changes to the `pi` play.
 - Install tools only through the playbook: add the tool to the right
   `cli-tools-<group>.toml`, then ask me to run the playbook, and test the tool

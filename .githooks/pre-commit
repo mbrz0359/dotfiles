@@ -16,6 +16,43 @@ done < <(git diff --cached --name-only -z --diff-filter=M)
 
 # Lint like CI before each commit. Vault-encrypted files aren't Markdown until decrypted.
 git grep -Lz '^\$ANSIBLE_VAULT' -- '*.md' | xargs -0r markdownlint-cli2
+
+# Staged encrypted Markdown and scripts, which CI can't lint: decrypt the staged
+# content into a private folder and lint it there, with the same paths. One file
+# at a time, as parallel keyring queries fail at random (see AGENTS.md).
+encrypted=()
+while IFS= read -r -d '' path; do
+  is_vault ":$path" && encrypted+=("$path")
+done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.md' 'roles/scripts/files/bin/')
+if [ "${#encrypted[@]}" -gt 0 ]; then
+  repo=$PWD
+  plain=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
+  trap 'rm -rf "$plain"' EXIT
+  markdown=()
+  shell=()
+  for path in "${encrypted[@]}"; do
+    mkdir -p "$plain/$(dirname "$path")"
+    git show ":$path" | ANSIBLE_VAULT_IDENTITY_LIST="${ANSIBLE_VAULT_IDENTITY_LIST:-default@$repo/vault-keyring-client.sh}" \
+      ansible-vault decrypt --output "$plain/$path" -
+    if [[ $path == *.md ]]; then
+      markdown+=("$path")
+    else
+      IFS= read -r shebang <"$plain/$path" || true
+      [[ $shebang =~ ^#!.*[/\ ](ba)?sh([[:space:]]|$) ]] && shell+=("$path")
+    fi
+  done
+  # Exit codes after the folder is gone: exec at the end skips the EXIT trap
+  lint=0
+  if [ "${#markdown[@]}" -gt 0 ]; then
+    (cd "$plain" && markdownlint-cli2 --config "$repo/.markdownlint-cli2.yaml" "${markdown[@]}") || lint=1
+  fi
+  if [ "${#shell[@]}" -gt 0 ]; then
+    (cd "$plain" && shellcheck "${shell[@]}") || lint=1
+  fi
+  rm -rf "$plain"
+  trap - EXIT
+  [ "$lint" -eq 0 ] || exit 1
+fi
 # Lua formatting, only here and not in CI. The stylua.toml next to the Lua files sets their style.
 git ls-files -z '*.lua' | xargs -0r stylua --check
 # Lua lint and type check of the nvim config, also only here: the library is nvim's
