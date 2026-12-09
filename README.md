@@ -14,6 +14,9 @@ The vault password is stored in GNOME Keyring and read by
 # Store the password (from KeePassXC); secret-tool prompts for it
 secret-tool store --label='Ansible vault (default)' service ansible-vault vault-id default
 
+# Install the collections pinned in requirements.yml (again when they change)
+ansible-galaxy collection install -r requirements.yml
+
 # First run, before the zsh config is deployed
 ansible-playbook --vault-id default@./vault-keyring-client.sh local.yml -K
 

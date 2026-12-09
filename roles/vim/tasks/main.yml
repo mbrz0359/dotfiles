@@ -1,8 +1,9 @@
 ---
-- name: Install nvim
+- name: Install nvim and rsync
   ansible.builtin.package:
     name:
       - neovim
+      - rsync # copies the nvim configuration
   become: true
 
 - name: Copy ideavimrc
@@ -21,14 +22,27 @@
     - .config/nvim/plugged
     - .local/share/nvim/site/autoload
 
-# lazy.nvim rewrites lazy-lock.json on update: update plugins in the repo
+# lazy.nvim rewrites lazy-lock.json on update: update plugins in the repo.
+# rsync copies the folder in one step. The copy module runs two modules per
+# file, which took 7-15 seconds.
 - name: Copy nvim configuration
-  ansible.builtin.copy:
+  ansible.posix.synchronize:
     src: "nvim/"
     dest: "{{ ansible_facts['user_dir'] }}/.config/nvim/"
-    mode: "0644"
-    directory_mode: "0755"
+    checksum: true
+    rsync_opts:
+      - "--chmod=D0755,F0644"
+      # The spell file copy below changes the time of spell/
+      - "--omit-dir-times"
+      # Vault-encrypted: rsync would copy it encrypted
+      - "--exclude=/spell/en.utf-8.add"
   notify:
     - Update nvim plugins
-    - Compile nvim spell file
     - Install nvim language servers
+
+- name: Copy nvim spell file
+  ansible.builtin.copy:
+    src: "nvim/spell/en.utf-8.add"
+    dest: "{{ ansible_facts['user_dir'] }}/.config/nvim/spell/"
+    mode: "0644"
+  notify: Compile nvim spell file
