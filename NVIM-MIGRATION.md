@@ -49,7 +49,9 @@ The hook scripts are separate `.js` files, so they get full LSP support.
    password; YAML files next to `ansible.cfg` (`local.yml`) count as Ansible
    (`lua/plugins/ansible.lua`). markdownlint-cli2 comes from mise, not Mason
    (`lua/plugins/markdown.lua`). `terraform validate` runs only where
-   `terraform` is installed (`lua/plugins/terraform.lua`).
+   `terraform` is installed (`lua/plugins/terraform.lua`). `satellite.nvim`
+   marks changed lines, diagnostics and search matches on a scrollbar, as
+   IntelliJ does next to its scrollbar (`lua/plugins/satellite.lua`).
    `test.core` and `dap.core` are on. In Java, jdtls runs JUnit tests
    with java-test and java-debug (Mason): `Space t t` runs the class,
    `Space t r` the nearest test, `Space t T` picks one. These mappings save
@@ -70,13 +72,11 @@ The hook scripts are separate `.js` files, so they get full LSP support.
      and the `lang.kotlin` dap configuration needs fwcd's
      `kotlin-debug-adapter`, which is not installed.
    - Turn on these editor extras that match IntelliJ features, one at a
-     time, first the first three:
+     time, first the first two:
      - `util.octo`: review GitHub PRs and comment on them in nvim. The code
        review row above names `octo.nvim`, but it is not installed.
      - `editor.inc-rename`: shows the rename in every place while you type
        (`\r`, RenameElement).
-     - `editor.outline` or `editor.aerial`: symbol tree of the file in a side
-       panel (Structure view).
      - `editor.overseer`: task runner for Maven goals and `helm lint`,
        `template` and `unittest` (Run configurations). It can also do step 12.
      - `coding.yanky`: yank history picker (Clipboard history).
@@ -87,13 +87,14 @@ The hook scripts are separate `.js` files, so they get full LSP support.
      Not needed: `editor.mini-move` (uses `Alt h/j/k/l`, which zellij
      takes), `editor.illuminate` (Snacks already highlights other uses of the
      word under the cursor), `editor.refactoring` (jdtls code actions cover
-     Java). `editor.harpoon2`, `editor.dial` and `coding.neogen` only if
-     missed.
+     Java), `editor.outline` and `editor.aerial` (Structure view: tried, not
+     liked, and not used in IntelliJ either). `editor.harpoon2`,
+     `editor.dial` and `coding.neogen` only if missed.
 2. **Dependencies**: Done: `ripgrep`, `fd` and `tree-sitter` are in
    `cli-tools-common.toml` (mise). `gcc`
    compiles tree-sitter parsers. jdtls 1.63 needs JDK 25: `zulu-25` is in
    `cli-tools-desktop.toml`, and on work hosts the JDKs are installed by
-   hand with `mise use -g` (install `zulu-25` there too). Some projects
+   hand with `mise use -g` (`zulu-25` is installed there too). Some projects
    still use JDK 17. Done in `lua/plugins/java.lua`:
    - Start jdtls with a fixed JDK 25 (`--java-executable`). Otherwise a
      project's mise config with JDK 17 starts jdtls on JDK 17, and it fails.
