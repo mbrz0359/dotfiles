@@ -1,0 +1,28 @@
+# Material Darker, as in IntelliJ with the Material Theme UI plugin.
+# Background, foreground, cursor and titlebar come from the IntelliJ scheme.
+# The 16 colors are the material.nvim darker terminal colors, as in the nvim
+# terminal, but Color8 is the IntelliJ console gray: #474747 is hard to read.
+[Palette]
+Name=Material Darker
+Background=#191A1C
+Foreground=#EEFFFF
+Cursor=#FFCC00
+CursorForeground=#191A1C
+TitlebarBackground=#212121
+TitlebarForeground=#EEFFFF
+Color0=#000000
+Color1=#DC6068
+Color2=#ABCF76
+Color3=#E6B455
+Color4=#6E98EB
+Color5=#B480D6
+Color6=#71C6E7
+Color7=#EEFFFF
+Color8=#616161
+Color9=#F07178
+Color10=#C3E88D
+Color11=#FFCB6B
+Color12=#82AAFF
+Color13=#C792EA
+Color14=#89DDFF
+Color15=#EEFFFF

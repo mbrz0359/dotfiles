@@ -1,0 +1,5 @@
+---
+ptyxis_palettes_dir: "{{ ansible_facts['user_dir'] }}/.local/share/org.gnome.Ptyxis/palettes"
+
+# Profile to create when Ptyxis has none yet (before its first start)
+ptyxis_new_profile_uuid: c50b98d0650c4cd2a6ad185050387790

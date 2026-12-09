@@ -1,0 +1,39 @@
+---
+- name: Create the Ptyxis palettes directory
+  ansible.builtin.file:
+    path: "{{ ptyxis_palettes_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Install the Material Darker palette
+  ansible.builtin.copy:
+    src: Material Darker.palette
+    dest: "{{ ptyxis_palettes_dir }}/Material Darker.palette"
+    mode: "0644"
+
+# Ptyxis gives each profile a random UUID, so read the default one
+- name: Read the default Ptyxis profile
+  community.general.dconf:
+    key: /org/gnome/Ptyxis/default-profile-uuid
+    state: read
+  register: ptyxis_default_profile
+
+- name: Set the profile UUID
+  ansible.builtin.set_fact:
+    ptyxis_profile_uuid: "{{ ptyxis_default_profile.value | default('', true) | trim(\"'\") or ptyxis_new_profile_uuid }}"
+
+- name: Create the default Ptyxis profile
+  community.general.dconf:
+    key: "/org/gnome/Ptyxis/{{ item.key }}"
+    value: "{{ item.value }}"
+  loop_control:
+    label: "{{ item.key }}"
+  loop:
+    - { key: profile-uuids, value: "['{{ ptyxis_profile_uuid }}']" }
+    - { key: default-profile-uuid, value: "'{{ ptyxis_profile_uuid }}'" }
+  when: not ptyxis_default_profile.value
+
+- name: Set the Ptyxis palette
+  community.general.dconf:
+    key: "/org/gnome/Ptyxis/Profiles/{{ ptyxis_profile_uuid }}/palette"
+    value: "'Material Darker'"

@@ -24,6 +24,7 @@
     - k8s-cli-tools
     - lazygit
     - morewaita
+    - ptyxis
     - scripts
     - role: vim
       tags: vim
