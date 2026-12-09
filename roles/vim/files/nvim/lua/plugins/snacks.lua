@@ -41,6 +41,13 @@ return {
   {
     "folke/snacks.nvim",
     opts = {
+      -- The Snacks default sections without the header, the LazyVim logo
+      dashboard = {
+        sections = {
+          { section = "keys", gap = 1, padding = 1 },
+          { section = "startup" },
+        },
+      },
       picker = {
         actions = { diffview_commit = diffview_commit, explorer_open_chain = explorer_open_chain },
         -- In the result list, such as the explorer, Alt+h moves to the split or
