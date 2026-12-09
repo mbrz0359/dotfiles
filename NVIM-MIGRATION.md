@@ -135,7 +135,7 @@ The hook scripts are separate `.js` files, so they get full LSP support.
    `\c`, `\f`, `\r`, `\b`, `<Leader>t`, `<Leader>d`, `<Leader>/` and so on.
 7. **zellij keys**: zellij starts in locked mode but keeps `Alt n`, `Alt f`,
    `Alt i/o`, `Alt [/]` and `Alt +/-/=`. Neovim never gets these keys.
-   Done: `Alt h/j/k/l` move across Neovim splits and zellij panes alike.
+   Done: `Alt h/j/k/l` and the Alt arrows move across Neovim splits and zellij panes alike.
    zellij sends them to the `vim-zellij-navigator` plugin, which passes them
    on when the pane runs `nvim` (`roles/zellij/files/config.kdl`).
    `smart-splits.nvim` moves between splits and, at the last split, runs

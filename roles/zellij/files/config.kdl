@@ -128,38 +128,35 @@ keybinds clear-defaults=true {
             SwitchToMode "locked"
         }
     }
-    // Alt h/j/k/l go to vim-zellij-navigator. In a pane that runs nvim it sends
-    // the key on to smart-splits.nvim, which moves between nvim splits and runs
-    // zellij move-focus(-or-tab) at the edge. Elsewhere it moves the focus.
+    // Alt h/j/k/l and Alt arrows go to vim-zellij-navigator. In a pane that
+    // runs nvim it sends Alt h/j/k/l on to smart-splits.nvim, which moves between
+    // nvim splits and runs zellij move-focus(-or-tab) at the edge. Elsewhere it
+    // moves the focus.
     // The plugin keeps the options of its first command, so each bind repeats them.
     shared_among "normal" "locked" {
-        bind "Alt left" { MoveFocusOrTab "left"; }
-        bind "Alt down" { MoveFocus "down"; }
-        bind "Alt up" { MoveFocus "up"; }
-        bind "Alt right" { MoveFocusOrTab "right"; }
         bind "Alt +" { Resize "Increase"; }
         bind "Alt -" { Resize "Decrease"; }
         bind "Alt =" { Resize "Increase"; }
         bind "Alt [" { PreviousSwapLayout; }
         bind "Alt ]" { NextSwapLayout; }
         bind "Alt f" { ToggleFloatingPanes; }
-        bind "Alt h" {
+        bind "Alt h" "Alt left" {
             MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
                 name "move_focus_or_tab"; payload "left"; move_mod "alt";
             };
         }
         bind "Alt i" { MoveTab "left"; }
-        bind "Alt j" {
+        bind "Alt j" "Alt down" {
             MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
                 name "move_focus"; payload "down"; move_mod "alt";
             };
         }
-        bind "Alt k" {
+        bind "Alt k" "Alt up" {
             MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
                 name "move_focus"; payload "up"; move_mod "alt";
             };
         }
-        bind "Alt l" {
+        bind "Alt l" "Alt right" {
             MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
                 name "move_focus_or_tab"; payload "right"; move_mod "alt";
             };
