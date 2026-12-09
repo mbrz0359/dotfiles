@@ -1,0 +1,55 @@
+---
+# The k9s defaults, as k9s writes them when the file is missing. Keep every
+# key: k9s does not fill in all the defaults for keys that a file leaves out.
+k9s:
+  liveViewAutoRefresh: false
+  gpuVendors: {}
+  screenDumpDir: {{ ansible_facts['user_dir'] }}/.local/state/k9s/screen-dumps
+  refreshRate: 2
+  apiServerTimeout: 2m0s
+  maxConnRetry: 5
+  readOnly: false
+  noExitOnCtrlC: false
+  portForwardAddress: localhost
+  ui:
+    skin: material-darker
+    enableMouse: false
+    headless: false
+    logoless: true
+    crumbsless: false
+    splashless: false
+    reactive: false
+    noIcons: false
+    invert: false
+    defaultsToFullScreen: false
+    useFullGVRTitle: false
+  skipLatestRevCheck: true
+  disablePodCounting: false
+  shellPod:
+    image: busybox:1.37.0
+    namespace: default
+    limits:
+      cpu: 100m
+      memory: 100Mi
+  imageScans:
+    enable: false
+    exclusions:
+      namespaces: []
+      labels: {}
+  logger:
+    tail: 100
+    buffer: 5000
+    sinceSeconds: -1
+    textWrap: false
+    disableAutoscroll: false
+    columnLock: false
+    showTime: false
+    logBufferSize: 50
+  thresholds:
+    cpu:
+      critical: 90
+      warn: 70
+    memory:
+      critical: 90
+      warn: 70
+  defaultView: ""

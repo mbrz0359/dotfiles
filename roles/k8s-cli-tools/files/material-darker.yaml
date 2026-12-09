@@ -1,0 +1,134 @@
+---
+# Material Darker, to match the Ptyxis palette and nvim.
+# Backgrounds are "default", so the terminal background shows through.
+white: &white "#EEFFFF"
+text: &text "#B0BEC5"
+gray: &gray "#616161"
+border: &border "#474747"
+selection: &selection "#404040"
+black: &black "#191A1C"
+red: &red "#F07178"
+error: &error "#FF5370"
+orange: &orange "#F78C6C"
+yellow: &yellow "#FFCB6B"
+green: &green "#C3E88D"
+cyan: &cyan "#89DDFF"
+blue: &blue "#82AAFF"
+purple: &purple "#C792EA"
+
+k9s:
+  body:
+    fgColor: *white
+    bgColor: default
+    logoColor: *blue
+    logoColorMsg: *white
+    logoColorInfo: *green
+    logoColorWarn: *yellow
+    logoColorError: *error
+  prompt:
+    fgColor: *white
+    bgColor: default
+    suggestColor: *gray
+    border:
+      command: *cyan
+      default: *green
+  help:
+    fgColor: *white
+    bgColor: default
+    sectionColor: *green
+    keyColor: *blue
+    numKeyColor: *purple
+  frame:
+    title:
+      fgColor: *white
+      bgColor: default
+      highlightColor: *yellow
+      counterColor: *purple
+      filterColor: *green
+    border:
+      fgColor: *border
+      focusColor: *gray
+    menu:
+      fgColor: *text
+      keyColor: *blue
+      numKeyColor: *purple
+    crumbs:
+      fgColor: *black
+      bgColor: *blue
+      activeColor: *yellow
+    status:
+      newColor: *cyan
+      modifyColor: *blue
+      addColor: *green
+      pendingColor: *orange
+      errorColor: *error
+      highlightColor: *yellow
+      killColor: *purple
+      completedColor: *gray
+  info:
+    fgColor: *yellow
+    sectionColor: *white
+  views:
+    table:
+      fgColor: *white
+      bgColor: default
+      # Resource lists paint the cursor row in the row's text color and ignore
+      # cursorBgColor, so the cursor text must be dark
+      cursorFgColor: *black
+      cursorBgColor: *white
+      markColor: *yellow
+      header:
+        fgColor: *text
+        bgColor: default
+        sorterColor: *cyan
+        selectedSortColumnColor: *blue
+    xray:
+      fgColor: *white
+      bgColor: default
+      cursorColor: *selection
+      cursorTextColor: *white
+      graphicColor: *blue
+    charts:
+      bgColor: default
+      dialBgColor: default
+      chartBgColor: default
+      focusFgColor: *white
+      focusBgColor: *selection
+      defaultDialColors:
+        - *green
+        - *red
+      defaultChartColors:
+        - *green
+        - *red
+      resourceColors:
+        cpu:
+          - *blue
+          - *purple
+        mem:
+          - *yellow
+          - *orange
+    yaml:
+      keyColor: *blue
+      colonColor: *cyan
+      valueColor: *white
+    picker:
+      mainColor: *white
+      focusColor: *blue
+      shortcutColor: *blue
+    logs:
+      fgColor: *white
+      bgColor: default
+      indicator:
+        fgColor: *white
+        bgColor: default
+        toggleOnColor: *green
+        toggleOffColor: *gray
+  dialog:
+    fgColor: *white
+    bgColor: default
+    buttonFgColor: *white
+    buttonBgColor: *selection
+    buttonFocusFgColor: *black
+    buttonFocusBgColor: *blue
+    labelFgColor: *yellow
+    fieldFgColor: *white
