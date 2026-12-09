@@ -52,6 +52,13 @@ The hook scripts are separate `.js` files, so they get full LSP support.
    `terraform` is installed (`lua/plugins/terraform.lua`). `satellite.nvim`
    marks changed lines, diagnostics and search matches on a scrollbar, as
    IntelliJ does next to its scrollbar (`lua/plugins/satellite.lua`).
+   `editor.overseer` runs commands as tasks (Run Anything): `Space o o`
+   lists the recipes of the justfiles from the project up to `~`, and
+   `Space o s` (`:OverseerShell`, `lua/plugins/overseer.lua`) runs any
+   command. Finished tasks stay in the task list (`Space o w`) to run
+   again. A recipe runs in its justfile's folder, so a `~/.justfile`
+   suits only commands that don't depend on the project. There are no templates yet: Maven goals and the Helm commands
+   (step 12) can become templates in the nvim config if they are useful.
    `test.core` and `dap.core` are on. In Java, jdtls runs JUnit tests
    with java-test and java-debug (Mason): `Space t t` runs the class,
    `Space t r` the nearest test, `Space t T` picks one. These mappings save
@@ -77,8 +84,6 @@ The hook scripts are separate `.js` files, so they get full LSP support.
        review row above names `octo.nvim`, but it is not installed.
      - `editor.inc-rename`: shows the rename in every place while you type
        (`\r`, RenameElement).
-     - `editor.overseer`: task runner for Maven goals and `helm lint`,
-       `template` and `unittest` (Run configurations). It can also do step 12.
      - `coding.yanky`: yank history picker (Clipboard history).
      - `util.rest`: `.http` request files with kulala.nvim (Ultimate's HTTP
        client). Only if the HTTP client is in use.
