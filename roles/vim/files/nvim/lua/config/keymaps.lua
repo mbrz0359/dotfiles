@@ -19,6 +19,22 @@ vim.keymap.set("n", "<A-w>", function()
   Snacks.bufdelete()
 end, { desc = "Delete Buffer" })
 
+-- Copy Path and the file name, as in IntelliJ. The explorer has the same keys
+-- for the item under the cursor (lua/plugins/snacks.lua).
+local function copy_file(modifier, what)
+  return function()
+    local value = vim.fn.expand("%" .. modifier)
+    if value == "" then
+      Snacks.notify.warn("The buffer has no file")
+      return
+    end
+    vim.fn.setreg("+", value)
+    Snacks.notify("Copied " .. what .. ": " .. value)
+  end
+end
+vim.keymap.set("n", "<leader>fy", copy_file(":p", "path"), { desc = "Copy File Path" })
+vim.keymap.set("n", "<leader>fY", copy_file(":t", "name"), { desc = "Copy File Name" })
+
 vim.keymap.set("n", "<leader>cv", function()
   require("config.vault").show_value()
 end, { desc = "Show Vault Value" })

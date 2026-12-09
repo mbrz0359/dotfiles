@@ -37,6 +37,20 @@ local function explorer_open_chain(picker, item, action)
   actions.update(picker, { refresh = true })
 end
 
+-- Copy the full path or the name of the explorer item under the cursor to the
+-- clipboard, like Space f y and Space f Y in a buffer (config/keymaps.lua).
+local function explorer_copy_to_clipboard(name_only)
+  return function(_, item)
+    local path = Snacks.picker.util.path(item)
+    if not path then
+      return
+    end
+    local value = name_only and vim.fs.basename(path) or path
+    vim.fn.setreg("+", value)
+    Snacks.notify("Copied " .. (name_only and "name" or "path") .. ": " .. value)
+  end
+end
+
 -- Check out the branch, also one from the remote. For a remote branch, git
 -- switch creates the local tracking branch, or switches to it when it exists:
 -- Snacks' own git_checkout fails then.
@@ -85,6 +99,8 @@ return {
       picker = {
         actions = {
           diffview_commit = diffview_commit,
+          explorer_copy_name = explorer_copy_to_clipboard(true),
+          explorer_copy_path = explorer_copy_to_clipboard(false),
           explorer_open_chain = explorer_open_chain,
           git_switch = git_switch,
         },
@@ -100,7 +116,18 @@ return {
           grep_word = { hidden = true },
           explorer = {
             hidden = true,
-            win = { list = { keys = { ["<CR>"] = "explorer_open_chain", ["l"] = "explorer_open_chain" } } },
+            win = {
+              list = {
+                keys = {
+                  ["<CR>"] = "explorer_open_chain",
+                  ["l"] = "explorer_open_chain",
+                  -- Y yanks to the clipboard, as everywhere (config/keymaps.lua)
+                  ["Y"] = "explorer_copy_path",
+                  ["<leader>fy"] = "explorer_copy_path",
+                  ["<leader>fY"] = "explorer_copy_name",
+                },
+              },
+            },
           },
           -- Enter opens the commit in Diffview, not git checkout. In the file
           -- log, git checkout would overwrite the file with the old version.
