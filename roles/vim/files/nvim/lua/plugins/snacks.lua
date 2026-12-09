@@ -37,9 +37,43 @@ local function explorer_open_chain(picker, item, action)
   actions.update(picker, { refresh = true })
 end
 
+-- Check out the branch, also one from the remote. For a remote branch, git
+-- switch creates the local tracking branch, or switches to it when it exists:
+-- Snacks' own git_checkout fails then.
+local function git_switch(picker, item)
+  picker:close()
+  if not (item and item.branch) then
+    return
+  end
+  local branch = item.branch:gsub("^remotes/[^/]+/", "")
+  Snacks.picker.util.cmd({ "git", "switch", branch }, function()
+    Snacks.notify("Switched to " .. branch, { title = "Git" })
+    vim.cmd.checktime()
+  end, { cwd = item.cwd })
+end
+
+-- Pick a branch, like Git Branches in IntelliJ. The list shows at once and
+-- reloads when git fetch is done, to add branches new on the remote.
+local function git_branches()
+  local cwd = LazyVim.root.git()
+  local picker = Snacks.picker.git_branches({ cwd = cwd })
+  vim.system({ "git", "fetch", "--prune" }, { cwd = cwd, env = { GIT_TERMINAL_PROMPT = "0" } }, function(res)
+    vim.schedule(function()
+      if res.code ~= 0 then
+        Snacks.notify.warn("git fetch failed:\n" .. res.stderr, { title = "Git" })
+      elseif not picker.closed then
+        picker:refresh()
+      end
+    end)
+  end)
+end
+
 return {
   {
     "folke/snacks.nvim",
+    keys = {
+      { "<leader>gc", git_branches, desc = "Git Branches" },
+    },
     opts = {
       -- The Snacks default sections without the header, the LazyVim logo
       dashboard = {
@@ -49,7 +83,11 @@ return {
         },
       },
       picker = {
-        actions = { diffview_commit = diffview_commit, explorer_open_chain = explorer_open_chain },
+        actions = {
+          diffview_commit = diffview_commit,
+          explorer_open_chain = explorer_open_chain,
+          git_switch = git_switch,
+        },
         -- In the result list, such as the explorer, Alt+h moves to the split or
         -- zellij pane on the left (config/keymaps.lua). It does not hide dotfiles.
         win = { list = { keys = { ["<a-h>"] = false } } },
@@ -69,6 +107,8 @@ return {
           git_log = { confirm = "diffview_commit" },
           git_log_file = { confirm = "diffview_commit" },
           git_log_line = { confirm = "diffview_commit" },
+          -- Remote branches too, as the branches of a PR from GitHub
+          git_branches = { all = true, confirm = "git_switch" },
         },
       },
     },
