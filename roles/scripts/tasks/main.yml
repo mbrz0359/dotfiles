@@ -39,7 +39,8 @@
     mode: "0755"
 
 # Lists each script with the Summary: and Usage: lines from its header, so
-# agents know the scripts exist. No diff, as for the scripts.
+# agents know the scripts exist. A script with no Summary: line, which only a
+# tool runs, stays out of the list. No diff, as for the scripts.
 - name: Install the script index for Claude
   ansible.builtin.template:
     src: scripts.md.j2

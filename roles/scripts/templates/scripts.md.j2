@@ -6,9 +6,11 @@ These scripts are on `PATH`. When one fits the task, use it instead of writing y
 {%   set head = lookup('ansible.builtin.file', path).splitlines()[:10] %}
 {%   set fields = {} %}
 {%   for key in ['Summary', 'Usage'] %}
-{%     set line = head | select('search', key ~ ':') | list | first | default('') %}
+{%     set line = head | select('search', '^\\W*' ~ key ~ ':') | list | first | default('') %}
 {%     set _ = fields.update({key: line | regex_replace('^.*?' ~ key ~ ':\\s*', '') | regex_replace('\\s*(\\*/|-->|"""|\'\'\')\\s*$', '')}) %}
 {%   endfor %}
-- `{{ name }}`{% if fields.Summary %}: {{ fields.Summary }}{% endif %}{% if fields.Usage %} Usage: {{ fields.Usage }}{% endif %}
+{%   if fields.Summary %}
+- `{{ name }}`: {{ fields.Summary }}{% if fields.Usage %} Usage: {{ fields.Usage }}{% endif %}
 
+{%   endif %}
 {% endfor %}
