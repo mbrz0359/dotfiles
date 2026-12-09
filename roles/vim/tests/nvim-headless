@@ -10,7 +10,9 @@
 #
 # The config is a copy (lazy.nvim can rewrite lazy-lock.json), with its own
 # state directory and no ShaDa. Plugins, Mason tools and treesitter parsers come
-# from ~/.local/share/nvim: a plugin the config adds is installed there.
+# from ~/.local/share/nvim: a plugin the config adds is installed there. When
+# lazy.nvim changes the copy's lazy-lock.json, as it does for a new plugin, the
+# diff to the repo's file goes to stderr: apply it to the repo's file.
 set -euo pipefail
 
 lua=$(realpath "${1:?usage: nvim-headless LUA_FILE [FILE...]}")
@@ -44,4 +46,8 @@ if [[ ! -f $tmp/out ]]; then
   exit 1
 fi
 cat "$tmp/out"
+if ! lock_diff=$(diff -u "$config/lazy-lock.json" "$tmp/config/nvim/lazy-lock.json"); then
+  echo "lazy-lock.json changed:" >&2
+  echo "$lock_diff" >&2
+fi
 ! grep -q '^ERROR: ' "$tmp/out"
