@@ -130,9 +130,11 @@ The hook scripts are separate `.js` files, so they get full LSP support.
      and the handler compiles it with `mkspell!`.
 5. **IdeaVim**: Done: `files/ideavimrc` stands alone and no longer sources
    `init.vim`. The `has('ide')` block moved out of `init.vim`.
-6. **Mappings**: Map the `ideavimrc` mappings in use to the matching LSP,
-   picker (Telescope or fzf-lua) and neotest commands: `gi`, `gt`, `gs`, `ge`,
-   `\c`, `\f`, `\r`, `\b`, `<Leader>t`, `<Leader>d`, `<Leader>/` and so on.
+6. **Mappings**: Done: no custom mappings. LazyVim's default keys (and the
+   `lang.java` extra's) do what the `ideavimrc` mappings do, for example `gI`
+   for `gi`, `]e` for `ge`, `<leader>cgs` for `gs`, `<leader>cgS` for `gt`
+   and `<leader>ghr` for `\z`. A printed cheat sheet lists them all while
+   I learn them.
 7. **zellij keys**: zellij starts in locked mode but keeps `Alt n`, `Alt f`,
    `Alt i/o`, `Alt [/]` and `Alt +/-/=`. Neovim never gets these keys.
    Done: `Alt h/j/k/l` and the Alt arrows move across Neovim splits and zellij panes alike.
