@@ -4,9 +4,7 @@ Ansible playbook (`local.yml`) for my machines.
 
 ## Ansible Vault password
 
-The vault password is stored in GNOME Keyring and read by
-[`vault-keyring-client.sh`](vault-keyring-client.sh). The `zsh` role sets
-`ANSIBLE_VAULT_IDENTITY_LIST` to use it, so no vault flags are needed.
+The vault password is stored in GNOME Keyring and read by [`vault-keyring-client.sh`](vault-keyring-client.sh). The `zsh` role sets `ANSIBLE_VAULT_IDENTITY_LIST` to use it, so no vault flags are needed.
 
 ### Setup
 
@@ -26,35 +24,24 @@ ansible ayem -m debug -a 'msg={{ cloudflared_token | length > 0 }}'
 
 ### ansible-pull hosts
 
-The `ansible-pull` role installs a daily systemd timer that applies `main` locally.
-The vault password is stored with `systemd-creds` in
-`/etc/credstore.encrypted/ansible-vault`. It is encrypted on the first run from a
-machine with the keyring entry. To replace it (e.g. after rotating the password),
-delete that file and run the playbook again.
+The `ansible-pull` role installs a daily systemd timer that applies `main` locally. The vault password is stored with `systemd-creds` in `/etc/credstore.encrypted/ansible-vault`. It is encrypted on the first run from a machine with the keyring entry. To replace it (e.g. after rotating the password), delete that file and run the playbook again.
 
 ```sh
 systemctl list-timers ansible-pull.timer
 journalctl -u ansible-pull.service
 ```
 
-To add another vault ID, store it with `vault-id <id>` and append
-`,<id>@$HOME/Workspace/dotfiles/vault-keyring-client.sh` to `ANSIBLE_VAULT_IDENTITY_LIST`.
+To add another vault ID, store it with `vault-id <id>` and append `,<id>@$HOME/Workspace/dotfiles/vault-keyring-client.sh` to `ANSIBLE_VAULT_IDENTITY_LIST`.
 
 ## Backups
 
-[`backups/`](backups) holds settings the playbook can't apply, kept so they can be
-restored by hand:
+[`backups/`](backups) holds settings the playbook can't apply, kept so they can be restored by hand:
 
-- `vimium-options.json`: Vimium options in LibreWolf (Flatpak). Restore it from the
-  Backup and Restore section of Vimium's options page.
+- `vimium-options.json`: Vimium options in LibreWolf (Flatpak). Restore it from the Backup and Restore section of Vimium's options page.
 
 ## Checks
 
-CI runs `ansible-lint --offline` (it includes the syntax check) and the Renovate config
-validator in a Fedora container, with the `ansible-core` and `python3-ansible-lint`
-packages the `cli-tools` role installs on desktops. The pre-commit hook in
-[`.githooks/`](.githooks) runs the same lint before each commit, or by hand with
-`.githooks/pre-commit`. Enable it once per clone:
+CI runs `ansible-lint --offline` (it includes the syntax check) and the Renovate config validator in a Fedora container, with the `ansible-core` and `python3-ansible-lint` packages the `cli-tools` role installs on desktops. The pre-commit hook in [`.githooks/`](.githooks) runs the same lint before each commit, or by hand with `.githooks/pre-commit`. Enable it once per clone:
 
 ```sh
 git config core.hooksPath .githooks
