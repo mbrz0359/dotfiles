@@ -14,6 +14,28 @@ while IFS= read -r -d '' path; do
 done < <(git diff --cached --name-only -z --diff-filter=M)
 [ "$status" -eq 0 ] || exit 1
 
+# ansible-lint --offline (at the end) and the playbook use the installed
+# collections: they must be the versions requirements.yml pins
+if ! python3 - <<'EOF'; then
+import json, subprocess, sys, yaml
+with open("requirements.yml") as f:
+    pinned = {c["name"]: str(c["version"]) for c in yaml.safe_load(f)["collections"]}
+listing = subprocess.run(["ansible-galaxy", "collection", "list", "--format", "json"],
+                         capture_output=True, text=True, check=True).stdout
+installed = {}
+# Paths in search order: Ansible uses the first copy it finds
+for collections in json.loads(listing).values():
+    for name, info in collections.items():
+        installed.setdefault(name, info["version"])
+wrong = [n for n, v in pinned.items() if installed.get(n) != v]
+for n in wrong:
+    print(f"pre-commit: {n} {pinned[n]} is pinned, {installed.get(n, 'none')} is installed", file=sys.stderr)
+sys.exit(1 if wrong else 0)
+EOF
+  echo "pre-commit: run ansible-galaxy collection install -r requirements.yml" >&2
+  exit 1
+fi
+
 # Lint like CI before each commit. Vault-encrypted files aren't Markdown until decrypted.
 git grep -Lz '^\$ANSIBLE_VAULT' -- '*.md' | xargs -0r markdownlint-cli2
 
