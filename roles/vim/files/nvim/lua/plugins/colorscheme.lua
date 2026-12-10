@@ -1,6 +1,8 @@
 -- Material Darker, as in IntelliJ with the Material Theme UI plugin.
 -- material.nvim gives the palette and the UI and plugin groups. The overrides
 -- below copy the syntax colors of the IntelliJ scheme (Material Darker.icls).
+-- Modifiers (private, override) are keywords: IntelliJ does not apply the
+-- scheme's JAVA.MODIFIER color.
 local p = {
   bg = "#191A1C", -- TEXT background
   bg_alt = "#1A1A1A",
@@ -85,7 +87,7 @@ local highlights = {
   Repeat = flow,
   Exception = flow,
   Include = flow,
-  StorageClass = { fg = p.orange, italic = true },
+  StorageClass = keyword,
   Constant = { fg = p.orange },
   Number = { fg = p.orange },
   Boolean = { fg = p.orange },
@@ -147,7 +149,7 @@ local highlights = {
   ["@keyword.repeat"] = flow,
   ["@keyword.exception"] = flow,
   ["@keyword.import"] = flow,
-  ["@keyword.modifier"] = { fg = p.orange, italic = true },
+  ["@keyword.modifier"] = keyword,
   ["@keyword.directive"] = keyword,
   ["@operator"] = { fg = p.cyan },
   ["@punctuation"] = { fg = p.cyan },
@@ -187,7 +189,7 @@ local highlights = {
   ["@lsp.type.parameter"] = { fg = p.orange },
   ["@lsp.type.annotation"] = { fg = p.purple },
   ["@lsp.type.annotationMember"] = { fg = p.orange },
-  ["@lsp.type.modifier"] = { fg = p.orange, italic = true },
+  ["@lsp.type.modifier"] = keyword,
   ["@lsp.type.keyword"] = keyword,
   ["@lsp.type.namespace"] = { fg = p.fg },
   ["@lsp.type.property"] = { fg = p.fg },
