@@ -1,14 +1,17 @@
 -- Connects Claude Code to nvim (selection, diffs, diagnostics). The extra
 -- loads it on its keys only; load it at start-up, so that its server runs and
 -- Claude started in a zellij pane can connect with /ide.
--- Mason puts its bin first on nvim's PATH. Put my scripts before it again, as
--- .zshrc does, so that Claude finds my jdtls wrapper and not Mason's jdtls.
+-- Claude started here turns off its jdtls plugin. Its jdtls and nvim's build
+-- the same project into the same files, rebuild on each other's writes and
+-- make nvim unresponsive. Claude gets the Java diagnostics from nvim instead.
+local settings = vim.json.encode({ enabledPlugins = { ["jdtls-lsp@claude-plugins-official"] = false } })
+
 return {
   {
     "coder/claudecode.nvim",
     event = "VeryLazy",
     opts = {
-      env = { PATH = vim.fn.expand("~/.local/share/dotfiles/bin") .. ":" .. vim.env.PATH },
+      terminal_cmd = "claude --settings " .. vim.fn.shellescape(settings),
     },
     keys = {
       -- The extra adds this for other file explorers, not LazyVim's default
