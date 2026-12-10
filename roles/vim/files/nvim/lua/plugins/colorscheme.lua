@@ -186,6 +186,10 @@ local highlights = {
   ["@lsp.type.enum"] = { fg = p.yellow },
   ["@lsp.type.interface"] = { fg = p.green, italic = true },
   ["@lsp.typemod.class.abstract"] = { fg = p.green },
+  -- jdtls marks constructor calls and declarations with the class name. The
+  -- scheme gives constructors no color: IntelliJ uses the function color.
+  ["@lsp.typemod.class.constructor"] = { fg = p.blue },
+  ["@lsp.typemod.record.constructor"] = { fg = p.blue },
   ["@lsp.type.typeParameter"] = { fg = p.orange },
   ["@lsp.type.parameter"] = { fg = p.orange },
   ["@lsp.type.annotation"] = { fg = p.purple },
