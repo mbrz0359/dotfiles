@@ -1,12 +1,71 @@
 #!/usr/bin/env bash
-# Reject a commit message that has a word from the denylist (see denied-words)
+# Reject a commit message that has a word from the denylist (see denied-words),
+# or that describes the content of encrypted files (see encrypted-names)
 set -eu -o pipefail
 
-words=$(.githooks/denied-words)
-[ -n "$words" ] || exit 0
 # Without git's comment lines and the diff of commit --verbose
-found=$(sed '/^# -* >8 -*$/,$d' "$1" | grep -v '^#' | grep -ioF -e "$words" | sort -fu | paste -sd, -) || true
-if [ -n "$found" ]; then
-  echo "commit-msg: the message has denied words: $found" >&2
+message=$(sed '/^# -* >8 -*$/,$d' "$1" | grep -v '^#') || true
+
+words=$(.githooks/denied-words)
+if [ -n "$words" ]; then
+  found=$(printf '%s\n' "$message" | grep -ioF -e "$words" | sort -fu | paste -sd, -) || true
+  if [ -n "$found" ]; then
+    echo "commit-msg: the message has denied words: $found" >&2
+    exit 1
+  fi
+fi
+
+is_vault() {
+  # shellcheck disable=SC2016 # a literal $
+  [ "$(git show "$1" 2>/dev/null | head -c 14)" = '$ANSIBLE_VAULT' ]
+}
+
+# The name of the path in encrypted-names, or nothing
+generic_name() {
+  local pattern name
+  while read -r pattern name; do
+    case $pattern in '' | '#'*) continue ;; esac
+    # shellcheck disable=SC2053 # the pattern is a glob on purpose
+    if [[ $1 == $pattern ]]; then
+      printf '%s\n' "$name"
+      return
+    fi
+  done <.githooks/encrypted-names
+}
+
+# Every staged encrypted file needs a name. A deleted file counts when HEAD
+# has it encrypted. encrypted-names itself does not make a commit mixed.
+names=()
+plain=0
+status=0
+while IFS= read -r -d '' path; do
+  if is_vault ":$path" || { ! git cat-file -e ":$path" 2>/dev/null && is_vault "HEAD:$path"; }; then
+    name=$(generic_name "$path")
+    if [ -z "$name" ]; then
+      echo "commit-msg: $path is encrypted: give it a generic name in .githooks/encrypted-names" >&2
+      status=1
+    fi
+    names+=("$name")
+  elif [ "$path" != .githooks/encrypted-names ]; then
+    plain=1
+  fi
+done < <(git diff --cached --name-only -z --no-renames)
+[ "$status" -eq 0 ] || exit 1
+[ "$plain" -eq 0 ] && [ "${#names[@]}" -gt 0 ] || exit 0
+
+# A commit of encrypted files only: its whole message is "Add|Update|Remove <name>"
+mapfile -t names < <(printf '%s\n' "${names[@]}" | sort -u)
+if [ "${#names[@]}" -gt 1 ]; then
+  echo "commit-msg: this commit changes encrypted files of different kinds; commit each kind on its own:" >&2
+  printf '  %s\n' "${names[@]}" >&2
   exit 1
 fi
+lines=$(printf '%s\n' "$message" | sed '/^[[:space:]]*$/d')
+case $lines in
+  "Add ${names[0]}" | "Update ${names[0]}" | "Remove ${names[0]}") ;;
+  *)
+    echo "commit-msg: this commit changes only encrypted files, so its whole message must be" \
+      "\"Add ${names[0]}\", \"Update ${names[0]}\" or \"Remove ${names[0]}\", with no body" >&2
+    exit 1
+    ;;
+esac

@@ -29,8 +29,9 @@ export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
 ## Secrets
 
 - Secrets are inline `!vault` values in `group_vars`, or whole encrypted files under `roles/*/files/` (`git grep -l '^\$ANSIBLE_VAULT'`). LAN IP addresses count as secrets (see `lan_hosts`).
-- Encrypt any file that names my employer or its products. Lists of public tools, like `cli-tools-work.toml`, stay plaintext. Commit messages and comments for an encrypted file describe the change generically ("Update a work Claude skill"), not its content. `.githooks/pre-commit` rejects a file staged without encryption when `HEAD` has it encrypted.
+- Encrypt any file that names my employer or its products. Lists of public tools, like `cli-tools-work.toml`, stay plaintext. Commit messages and comments for an encrypted file describe the change generically ("Update a work Claude skill"), not its content. For a commit of only encrypted files, `.githooks/commit-msg` accepts only `Add|Update|Remove <name>`, with the name from `.githooks/encrypted-names`. `.githooks/pre-commit` rejects a file staged without encryption when `HEAD` has it encrypted.
 - The hooks reject words from my denylist (`.githooks/denied-words`) in staged files and commit messages. When they do, remove the word: name the change after the generic tool or language.
+- To find an encrypted file, search its path (`git ls-files | grep <name>`): `git grep` can't see inside it.
 - To read or change an encrypted file: `ansible-vault decrypt --output <scratch file> <file>`. To change it, edit that copy and `ansible-vault encrypt --output <file> <scratch file>`. Delete the scratch file after.
 - Files for `work` hosts (Claude rules, skills) give an agent there only what it needs: not this repository's name or how I apply the playbook.
 - Network exposure is private too: which services the tunnel or the internet can reach, and how. Comments and commit messages give reasons in generic terms ("the image gets security rebuilds").
