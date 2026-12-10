@@ -1,0 +1,12 @@
+# Colors from material_darker in group_vars/fedora.yml
+[Palette]
+Name=Material Darker
+Background={{ material_darker.background }}
+Foreground={{ material_darker.foreground }}
+Cursor={{ material_darker.cursor }}
+CursorForeground={{ material_darker.cursor_foreground }}
+TitlebarBackground={{ material_darker.titlebar_background }}
+TitlebarForeground={{ material_darker.titlebar_foreground }}
+{% for color in material_darker.colors %}
+Color{{ loop.index0 }}={{ color }}
+{% endfor %}

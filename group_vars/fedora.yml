@@ -6,3 +6,33 @@ git_user_name: !vault |
   31356535333535396231333363373063346363386432303437363363333333636164663339643964
   3233336263346235310a383932376232653738366363326163316330636230663230626466313838
   34616466363133393831653166316233633836356535333937653430393937366438
+
+# Material Darker, as in IntelliJ with the Material Theme UI plugin. The
+# terminal roles (ghostty, ptyxis) make their palettes from these colors.
+# Background, foreground, cursor and titlebar come from the IntelliJ scheme.
+# The 16 colors are the material.nvim darker terminal colors, as in the nvim
+# terminal, but color 8 is the IntelliJ console gray: #474747 is hard to read.
+material_darker:
+  background: "#191A1C"
+  foreground: "#EEFFFF"
+  cursor: "#FFCC00"
+  cursor_foreground: "#191A1C"
+  titlebar_background: "#212121"
+  titlebar_foreground: "#EEFFFF"
+  colors:
+    - "#000000"
+    - "#DC6068"
+    - "#ABCF76"
+    - "#E6B455"
+    - "#6E98EB"
+    - "#B480D6"
+    - "#71C6E7"
+    - "#EEFFFF"
+    - "#616161"
+    - "#F07178"
+    - "#C3E88D"
+    - "#FFCB6B"
+    - "#82AAFF"
+    - "#C792EA"
+    - "#89DDFF"
+    - "#EEFFFF"

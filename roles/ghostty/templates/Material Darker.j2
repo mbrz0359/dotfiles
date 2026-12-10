@@ -1,0 +1,9 @@
+# Colors from material_darker in group_vars/fedora.yml
+# This file takes priority over the Ghostty built-in theme of the same name.
+background = {{ material_darker.background }}
+foreground = {{ material_darker.foreground }}
+cursor-color = {{ material_darker.cursor }}
+cursor-text = {{ material_darker.cursor_foreground }}
+{% for color in material_darker.colors %}
+palette = {{ loop.index0 }}={{ color }}
+{% endfor %}

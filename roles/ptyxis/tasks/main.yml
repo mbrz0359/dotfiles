@@ -6,8 +6,8 @@
     mode: "0755"
 
 - name: Install the Material Darker palette
-  ansible.builtin.copy:
-    src: Material Darker.palette
+  ansible.builtin.template:
+    src: Material Darker.palette.j2
     dest: "{{ ptyxis_palettes_dir }}/Material Darker.palette"
     mode: "0644"
 

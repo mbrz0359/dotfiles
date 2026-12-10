@@ -23,8 +23,8 @@
     mode: "0755"
 
 - name: Install the Material Darker theme
-  ansible.builtin.copy:
-    src: themes/Material Darker
+  ansible.builtin.template:
+    src: Material Darker.j2
     dest: "{{ ansible_facts['user_dir'] }}/.config/ghostty/themes/Material Darker"
     mode: "0644"
 
