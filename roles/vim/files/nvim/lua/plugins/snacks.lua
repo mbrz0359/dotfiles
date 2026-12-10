@@ -136,6 +136,10 @@ return {
           git_log_line = { confirm = "diffview_commit" },
           -- Remote branches too, as the branches of a PR from GitHub
           git_branches = { all = true, confirm = "git_switch" },
+          -- Space f p lists all projects in these folders, not only recent
+          -- ones: ~/Workspace on my own hosts, IntelliJ's default folder on the
+          -- work host. fd skips the folder that a host does not have.
+          projects = { dev = { "~/Workspace", "~/IdeaProjects" } },
         },
       },
     },
