@@ -1,2 +1,5 @@
 theme = Material Darker
+# The GNOME monospace font (fonts role), as in Ptyxis
+font-family = JetBrainsMonoNL Nerd Font
+font-size = 14
 command = zsh

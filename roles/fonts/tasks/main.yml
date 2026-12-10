@@ -17,13 +17,13 @@
   ansible.builtin.unarchive:
     src: "https://github.com/ryanoasis/nerd-fonts/releases/download/{{ fonts_nerd_fonts_version }}/JetBrainsMono.zip"
     dest: "{{ fonts_dir }}"
-    include: JetBrainsMonoNLNerdFont-Regular.ttf
+    include: "{{ fonts_nerd_fonts_files }}"
     remote_src: true
-  when: (fonts_nerd_fonts_installed.content | default('') | b64decode) != fonts_nerd_fonts_version
+  when: (fonts_nerd_fonts_installed.content | default('') | b64decode) != fonts_nerd_fonts_marker
 
 - name: Record installed Nerd Fonts version
   ansible.builtin.copy:
-    content: "{{ fonts_nerd_fonts_version }}"
+    content: "{{ fonts_nerd_fonts_marker }}"
     dest: "{{ fonts_dir }}/.nerd-fonts-version"
     mode: "0644"
 

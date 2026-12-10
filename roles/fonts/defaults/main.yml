@@ -3,3 +3,10 @@ fonts_dir: "{{ ansible_facts['user_dir'] }}/.local/share/fonts"
 
 # renovate: datasource=github-releases depName=ryanoasis/nerd-fonts
 fonts_nerd_fonts_version: v3.5.1
+fonts_nerd_fonts_files:
+  - JetBrainsMonoNLNerdFont-Regular.ttf
+  - JetBrainsMonoNLNerdFont-Bold.ttf
+  - JetBrainsMonoNLNerdFont-Italic.ttf
+  - JetBrainsMonoNLNerdFont-BoldItalic.ttf
+# Recorded in the fonts directory: a change installs the fonts again
+fonts_nerd_fonts_marker: "{{ fonts_nerd_fonts_version }} {{ fonts_nerd_fonts_files | join(' ') }}"
