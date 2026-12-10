@@ -87,6 +87,9 @@ return {
     "folke/snacks.nvim",
     keys = {
       { "<leader>gc", git_branches, desc = "Git Branches" },
+      -- No GitHub issue pickers: I don't use GitHub issues
+      { "<leader>gi", false },
+      { "<leader>gI", false },
     },
     opts = {
       -- The Snacks default sections without the header, the LazyVim logo
