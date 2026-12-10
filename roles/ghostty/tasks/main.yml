@@ -15,3 +15,21 @@
       ansible.builtin.package:
         name:
           - ghostty
+
+- name: Create the Ghostty themes directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.config/ghostty/themes"
+    state: directory
+    mode: "0755"
+
+- name: Install the Material Darker theme
+  ansible.builtin.copy:
+    src: themes/Material Darker
+    dest: "{{ ansible_facts['user_dir'] }}/.config/ghostty/themes/Material Darker"
+    mode: "0644"
+
+- name: Copy Ghostty configuration
+  ansible.builtin.copy:
+    src: config.ghostty
+    dest: "{{ ansible_facts['user_dir'] }}/.config/ghostty/config.ghostty"
+    mode: "0644"
