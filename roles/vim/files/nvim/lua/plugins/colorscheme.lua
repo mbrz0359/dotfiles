@@ -160,7 +160,9 @@ local highlights = {
   ["@tag.attribute"] = { fg = p.yellow, italic = true },
   ["@property.json"] = { fg = p.purple },
   ["@property.yaml"] = { fg = p.red },
-  ["@string.yaml"] = { fg = p.cyan },
+  -- Plain, quoted and block scalars (see after/queries/yaml/highlights.scm)
+  ["@string.plain.yaml"] = { fg = p.fg },
+  ["@string.block.yaml"] = { fg = p.cyan },
 
   -- Markdown
   ["@markup.heading"] = { fg = p.green },
