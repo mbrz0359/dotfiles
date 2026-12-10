@@ -212,6 +212,36 @@ local highlights = {
   ["@lsp.type.method.yaml"] = { fg = p.red },
 }
 
+-- Semantic tokens that IntelliJ colors in another way, by filetype. Each
+-- function returns the highlight group for the token, or nil.
+---@type table<string, fun(buf: integer, token: STTokenRange): string?>
+local token_overrides = {
+  -- jdtls marks var as the type it infers; IntelliJ shows it as a keyword
+  java = function(buf, token)
+    local text = vim.api.nvim_buf_get_text(buf, token.line, token.start_col, token.line, token.end_col, {})
+    if text[1] == "var" then
+      return "@keyword.java"
+    end
+  end,
+  -- kotlin-lsp marks a val or var constructor parameter as a parameter;
+  -- IntelliJ shows it as the property it declares
+  kotlin = function(buf, token)
+    if token.type ~= "parameter" or not token.modifiers.declaration then
+      return
+    end
+    local node = vim.treesitter.get_node({ bufnr = buf, pos = { token.line, token.start_col } })
+    local param = node and node:parent()
+    if not param or param:type() ~= "class_parameter" then
+      return
+    end
+    for child in param:iter_children() do
+      if child:type() == "binding_pattern_kind" then
+        return "@property.kotlin"
+      end
+    end
+  end,
+}
+
 return {
   {
     "marko-cerovac/material.nvim",
@@ -219,16 +249,13 @@ return {
     priority = 1000,
     init = function()
       vim.g.material_style = "darker"
-      -- jdtls marks var as the class it infers; IntelliJ shows it as a keyword
       vim.api.nvim_create_autocmd("LspTokenUpdate", {
         callback = function(args)
           local token = args.data.token
-          if token.type ~= "class" or vim.bo[args.buf].filetype ~= "java" then
-            return
-          end
-          local text = vim.api.nvim_buf_get_text(args.buf, token.line, token.start_col, token.line, token.end_col, {})
-          if text[1] == "var" then
-            vim.lsp.semantic_tokens.highlight_token(token, args.buf, args.data.client_id, "@keyword.java")
+          local override = token_overrides[vim.bo[args.buf].filetype]
+          local group = override and override(args.buf, token)
+          if group then
+            vim.lsp.semantic_tokens.highlight_token(token, args.buf, args.data.client_id, group)
           end
         end,
       })
