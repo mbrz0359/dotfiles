@@ -1,0 +1,17 @@
+---
+- name: Install Ghostty
+  become: true
+  block:
+    - name: Install dnf-plugins-core
+      ansible.builtin.package:
+        name:
+          - dnf-plugins-core
+
+    - name: Add Ghostty repository
+      community.general.copr:
+        name: scottames/ghostty
+
+    - name: Install Ghostty package
+      ansible.builtin.package:
+        name:
+          - ghostty

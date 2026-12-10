@@ -19,6 +19,7 @@
     - cli-tools
     - docker
     - fonts
+    - ghostty
     - git
     - gnome
     - k8s-cli-tools
