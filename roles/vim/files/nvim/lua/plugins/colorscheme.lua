@@ -1,8 +1,9 @@
 -- Material Darker, as in IntelliJ with the Material Theme UI plugin.
 -- material.nvim gives the palette and the UI and plugin groups. The overrides
 -- below copy the syntax colors of the IntelliJ scheme (Material Darker.icls).
--- Modifiers (private, override) are keywords: IntelliJ does not apply the
--- scheme's JAVA.MODIFIER color.
+-- IntelliJ shows all keywords in one color: it does not apply the scheme's
+-- JAVA.* keys (MODIFIER, IF_ELSE, RETURN, NEW, THIS_SUPER and others), which
+-- come from the Material Theme plugin.
 local p = {
   bg = "#191A1C", -- TEXT background
   bg_alt = "#1A1A1A",
@@ -24,8 +25,6 @@ local p = {
   todo = "#FFEB95",
 }
 
--- Flow keywords (if, for, return, try, throw, new) are cyan; others purple
-local flow = { fg = p.cyan, italic = true }
 local keyword = { fg = p.purple, italic = true }
 
 local highlights = {
@@ -83,10 +82,10 @@ local highlights = {
   Identifier = { fg = p.fg },
   Keyword = keyword,
   Statement = keyword,
-  Conditional = flow,
-  Repeat = flow,
-  Exception = flow,
-  Include = flow,
+  Conditional = keyword,
+  Repeat = keyword,
+  Exception = keyword,
+  Include = keyword,
   StorageClass = keyword,
   Constant = { fg = p.orange },
   Number = { fg = p.orange },
@@ -108,7 +107,9 @@ local highlights = {
   ["@comment.documentation"] = { link = "Comment" },
   ["@comment.todo"] = { link = "Todo" },
   ["@variable"] = { fg = p.fg },
-  ["@variable.builtin"] = { fg = p.error, italic = true }, -- this, super
+  ["@variable.builtin"] = { fg = p.error, italic = true },
+  ["@variable.builtin.java"] = keyword, -- this
+  ["@function.builtin.java"] = keyword, -- super
   ["@variable.parameter"] = { fg = p.orange },
   ["@variable.member"] = { fg = p.fg },
   ["@property"] = { fg = p.fg },
@@ -141,14 +142,14 @@ local highlights = {
   ["@keyword"] = keyword,
   ["@keyword.function"] = keyword,
   ["@keyword.type"] = keyword,
-  ["@keyword.coroutine"] = flow,
-  ["@keyword.operator"] = flow,
-  ["@keyword.return"] = flow,
-  ["@keyword.conditional"] = flow,
+  ["@keyword.coroutine"] = keyword,
+  ["@keyword.operator"] = keyword,
+  ["@keyword.return"] = keyword,
+  ["@keyword.conditional"] = keyword,
   ["@keyword.conditional.ternary"] = { fg = p.cyan },
-  ["@keyword.repeat"] = flow,
-  ["@keyword.exception"] = flow,
-  ["@keyword.import"] = flow,
+  ["@keyword.repeat"] = keyword,
+  ["@keyword.exception"] = keyword,
+  ["@keyword.import"] = keyword,
   ["@keyword.modifier"] = keyword,
   ["@keyword.directive"] = keyword,
   ["@operator"] = { fg = p.cyan },
@@ -214,6 +215,19 @@ return {
     priority = 1000,
     init = function()
       vim.g.material_style = "darker"
+      -- jdtls marks var as the class it infers; IntelliJ shows it as a keyword
+      vim.api.nvim_create_autocmd("LspTokenUpdate", {
+        callback = function(args)
+          local token = args.data.token
+          if token.type ~= "class" or vim.bo[args.buf].filetype ~= "java" then
+            return
+          end
+          local text = vim.api.nvim_buf_get_text(args.buf, token.line, token.start_col, token.line, token.end_col, {})
+          if text[1] == "var" then
+            vim.lsp.semantic_tokens.highlight_token(token, args.buf, args.data.client_id, "@keyword.java")
+          end
+        end,
+      })
     end,
     opts = {
       plugins = {
