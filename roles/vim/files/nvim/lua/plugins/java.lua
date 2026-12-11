@@ -68,21 +68,24 @@ return {
   {
     "mfussenegger/nvim-jdtls",
     opts = function(_, opts)
-      local jdk25 = jdk(25)
-      if jdk25 then
-        vim.list_extend(opts.cmd, { "--java-executable", jdk25 .. "/bin/java" })
-      else
-        vim.notify("JDK 25 not found with mise: jdtls starts with java from PATH", vim.log.levels.WARN)
-      end
-
       local runtimes = {}
+      local jdk25
       for _, version in ipairs({ 11, 17, 21, 25 }) do
         local path = jdk(version)
         if path then
           table.insert(runtimes, { name = "JavaSE-" .. version, path = path, default = version == 21 })
         end
+        if version == 25 then
+          jdk25 = path
+        end
       end
       opts.settings.java.configuration = { runtimes = runtimes }
+
+      if jdk25 then
+        vim.list_extend(opts.cmd, { "--java-executable", jdk25 .. "/bin/java" })
+      else
+        vim.notify("JDK 25 not found with mise: jdtls starts with java from PATH", vim.log.levels.WARN)
+      end
 
       -- The lang.java test mappings run the compiled classes in target/, which
       -- jdtls updates only when a file is saved. An unsaved change, or a build
