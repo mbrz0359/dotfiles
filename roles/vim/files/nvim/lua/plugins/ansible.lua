@@ -4,23 +4,6 @@
 -- query the keyring and fail at random.
 return {
   {
-    -- nvim-ansible finds roles, group_vars and playbook*.yml, but not other
-    -- playbooks in the project root, such as local.yml: treat YAML files next
-    -- to ansible.cfg as Ansible too
-    "mfussenegger/nvim-ansible",
-    init = function()
-      vim.filetype.add({
-        pattern = {
-          [".*%.ya?ml"] = function(path)
-            if vim.uv.fs_stat(vim.fs.joinpath(vim.fs.dirname(path), "ansible.cfg")) then
-              return "yaml.ansible"
-            end
-          end,
-        },
-      })
-    end,
-  },
-  {
     "mason-org/mason.nvim",
     opts = function(_, opts)
       opts.ensure_installed = vim.tbl_filter(function(name)

@@ -28,6 +28,24 @@ vim.opt.spellfile = {
   vim.fn.stdpath("config") .. "/spell/en.utf-8.add",
 }
 
+vim.filetype.add({
+  extension = {
+    -- Ansible templates. nvim maps only *.jinja to jinja.
+    j2 = "jinja",
+    omwfx = "glsl",
+  },
+  pattern = {
+    -- nvim-ansible finds roles, group_vars and playbook*.yml, but not other
+    -- playbooks in the project root, such as local.yml: treat YAML files next
+    -- to ansible.cfg as Ansible too
+    [".*%.ya?ml"] = function(path)
+      if vim.uv.fs_stat(vim.fs.joinpath(vim.fs.dirname(path), "ansible.cfg")) then
+        return "yaml.ansible"
+      end
+    end,
+  },
+})
+
 -- ansible-vault edit opens the decrypted file from ~/.ansible/tmp. Keep no
 -- copy of it on disk: no undo, swap or backup file, and no ShaDa, which
 -- stores registers and history.
