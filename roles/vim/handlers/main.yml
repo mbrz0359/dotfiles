@@ -14,18 +14,3 @@
       - "+mkspell! {{ ansible_facts['user_dir'] }}/.config/nvim/spell/en.utf-8.add"
       - +qa
   changed_when: true
-
-# Headless nvim installs no Mason packages by itself. mise exec puts node and
-# npm on PATH, which many packages need, also under ansible-pull's service.
-- name: Install nvim language servers
-  ansible.builtin.command:
-    argv:
-      - "{{ ansible_facts['user_dir'] }}/.local/bin/mise"
-      - exec
-      - --
-      - nvim
-      - --headless
-      - "+luafile {{ ansible_facts['user_dir'] }}/.config/nvim/scripts/mason-install.lua"
-    chdir: "{{ ansible_facts['user_dir'] }}"
-  timeout: 1800
-  changed_when: true

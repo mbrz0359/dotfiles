@@ -37,7 +37,6 @@
       - "--exclude=/spell/en.utf-8.add"
       # Copied below, so that only a change to it restores the plugins
       - "--exclude=/lazy-lock.json"
-  notify: Install nvim language servers
 
 # lazy.nvim rewrites lazy-lock.json on update: update plugins in the repo.
 # The restore contacts every plugin's remote and takes about 40 seconds.
@@ -54,3 +53,26 @@
     dest: "{{ ansible_facts['user_dir'] }}/.config/nvim/spell/"
     mode: "0644"
   notify: Compile nvim spell file
+
+# The packages of new plugins need the plugin restore first
+- name: Run the nvim handlers before installing language servers
+  ansible.builtin.meta: flush_handlers
+
+# Headless nvim installs no Mason packages by itself. mise exec puts node and
+# npm on PATH, which many packages need, also under ansible-pull's service.
+# A task, not a handler: the package list comes from the plugin specs, which
+# only nvim can read, and a failed run must try again on the next play. With
+# nothing to install it takes under a second.
+- name: Install nvim language servers
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_facts['user_dir'] }}/.local/bin/mise"
+      - exec
+      - --
+      - nvim
+      - --headless
+      - "+luafile {{ ansible_facts['user_dir'] }}/.config/nvim/scripts/mason-install.lua"
+    chdir: "{{ ansible_facts['user_dir'] }}"
+  timeout: 1800
+  register: vim_mason_install
+  changed_when: "'mason-install: installed' in vim_mason_install.stdout"

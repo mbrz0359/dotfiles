@@ -23,9 +23,9 @@ end
 local function main()
   require("lazy").load({ plugins = { "mason.nvim", "mason-lspconfig.nvim" } })
   local registry = require("mason-registry")
-  local refreshed = false
-  registry.refresh(function()
-    refreshed = true
+  local refreshed, refresh_ok = false, false
+  registry.refresh(function(success)
+    refreshed, refresh_ok = true, success
   end)
   assert(
     vim.wait(120000, function()
@@ -33,37 +33,52 @@ local function main()
     end, 200),
     "Mason registry refresh timed out"
   )
+  assert(refresh_ok, "Mason registry refresh failed")
 
-  local packages, failed = {}, {}
+  local names, unknown = {}, {}
   for _, name in ipairs(package_names()) do
-    local ok, pkg = pcall(registry.get_package, name)
-    if ok then
-      table.insert(packages, pkg)
-      -- LazyVim's own Mason setup may have started it already
-      if not pkg:is_installed() and not pkg:is_installing() then
-        pcall(pkg.install, pkg)
-      end
+    if registry.has_package(name) then
+      table.insert(names, name)
     else
-      table.insert(failed, name .. " (not in the Mason registry)")
+      table.insert(unknown, name .. " (not in the Mason registry)")
     end
   end
 
   -- is_installed() turns true before the install has finished
+  local function done(name)
+    local pkg = registry.get_package(name)
+    return pkg:is_installed() and not pkg:is_installing()
+  end
+  local pending = vim.tbl_filter(function(name)
+    return not done(name)
+  end, names)
+  -- MasonInstall crashes on a package that LazyVim's Mason setup is
+  -- installing already: it skips the install and then reads a nil result.
+  local missing = vim.tbl_filter(function(name)
+    return not registry.get_package(name):is_installing()
+  end, pending)
+  if #missing > 0 then
+    -- In headless nvim it waits for its installs. When one fails, it exits
+    -- with 1 at once and stops the others: the next play installs them.
+    vim.cmd("MasonInstall --quiet " .. table.concat(missing, " "))
+  end
+
   vim.wait(TIMEOUT_MS, function()
-    return not vim.iter(packages):any(function(pkg)
-      return pkg:is_installing()
+    return vim.iter(names):all(function(name)
+      return not registry.get_package(name):is_installing()
     end)
   end, 1000)
-
-  for _, pkg in ipairs(packages) do
-    if not pkg:is_installed() or pkg:is_installing() then
-      table.insert(failed, pkg.name)
-    end
-  end
+  local failed = vim.tbl_filter(function(name)
+    return not done(name)
+  end, names)
+  vim.list_extend(failed, unknown)
   if #failed > 0 then
     error("not installed: " .. table.concat(failed, ", "))
   end
-  io.stdout:write(("mason-install: %d packages installed\n"):format(#packages))
+  -- The vim role reads this line to report a change
+  if #pending > 0 then
+    io.stdout:write(("mason-install: installed %d packages\n"):format(#pending))
+  end
 end
 
 local ok, err = pcall(main)
