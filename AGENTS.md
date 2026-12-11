@@ -62,4 +62,4 @@ The `vim` role copies `roles/vim/files/nvim` to `~/.config/nvim` on each run: ch
 ## Git
 
 - Ask before committing. Commits go to `main`.
-- Imperative subject line, short body explaining why.
+- Imperative subject line. Add a short body explaining why when the subject doesn't make it obvious.
