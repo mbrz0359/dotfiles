@@ -1,7 +1,6 @@
 [tools]
 act = 'latest'
 'aqua:dependabot/cli' = 'latest'
-bats = 'latest'
 crane = 'latest'
 glow = 'latest'
 hugo = 'latest'

@@ -11,14 +11,14 @@ permissions:
 
 jobs:
   checks:
-    name: Syntax check, ansible-lint, markdownlint and Renovate config
+    name: Syntax check, ansible-lint, markdownlint, hook tests and Renovate config
     runs-on: ubuntu-latest
     # Fedora's ansible-core and ansible-lint packages, the same ones the desktops install with dnf
     container: fedora:45
     steps:
       # git first, so checkout clones the repository instead of downloading an archive without .git
       - name: Install tools
-        run: dnf install -y git ansible-core python3-ansible-lint markdownlint-cli2 nodejs-npm
+        run: dnf install -y git ansible-core python3-ansible-lint markdownlint-cli2 nodejs-npm bats
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The container runs as root but the runner user owns the checkout, and checkout trusts it
       # only during its own step
@@ -35,5 +35,7 @@ jobs:
       - name: markdownlint
         shell: bash
         run: git ls-files -z -- ':(attr:!vault)*.md' | xargs -0r markdownlint-cli2
+      - name: Git hook tests
+        run: bats .githooks/tests
       - name: Renovate config validator
         run: npx --yes --package renovate -- renovate-config-validator --strict renovate.json

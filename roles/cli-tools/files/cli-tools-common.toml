@@ -1,6 +1,7 @@
 [tools]
 actionlint = 'latest'
 bat = 'latest'
+bats = 'latest'
 cosign = 'latest'
 delta = 'latest'
 fd = 'latest'

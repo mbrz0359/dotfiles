@@ -28,8 +28,8 @@ export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
 
 ## Secrets
 
-- Secrets are inline `!vault` values in `group_vars`, or whole encrypted files under `roles/*/files/`, which `.gitattributes` marks with the `vault` attribute. LAN IP addresses count as secrets (see `lan_hosts`).
-- Encrypt any file that names my employer or its products. Lists of public tools, like `cli-tools-work.toml`, stay plaintext. Commit messages and comments for an encrypted file describe the change generically ("Update a work Claude skill"), not its content. For a commit of only encrypted files, `.githooks/commit-msg` accepts only `Add|Update|Remove <name>`, with the name from the file's `vault=<name>` attribute (`-` for spaces). `.githooks/pre-commit` rejects a staged file that is encrypted without that attribute, or that has it or is encrypted in `HEAD` and is not encrypted: give a new encrypted file a line in `.gitattributes`.
+- Secrets are inline `!vault` values in `group_vars`, or whole encrypted files under `roles/*/files/`. LAN IP addresses count as secrets (see `lan_hosts`).
+- Encrypt any file that names my employer or its products. Lists of public tools, like `cli-tools-work.toml`, stay plaintext. Commit messages and comments for an encrypted file describe the change generically ("Update a work Claude skill"), not its content. Give each encrypted file a `vault=<generic-name>` line in `.gitattributes` (`-` for spaces). A commit of only encrypted files has the message `Add|Update|Remove <generic name>`. Cover a change to these hook checks with a test in `.githooks/tests` (bats).
 - The hooks reject words from my denylist (`.githooks/denied-words`) in staged files and commit messages. When they do, remove the word: name the change after the generic tool or language.
 - To find an encrypted file, search its path (`git ls-files | grep <name>`): `git grep` can't see inside it.
 - To read or change an encrypted file: `ansible-vault decrypt --output <scratch file> <file>`. To change it, edit that copy and `ansible-vault encrypt --output <file> <scratch file>`. Delete the scratch file after.
