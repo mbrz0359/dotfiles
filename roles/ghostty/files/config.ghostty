@@ -3,3 +3,4 @@ theme = Material Darker
 font-family = JetBrainsMonoNL Nerd Font
 font-size = 14
 command = zsh
+maximize = true
