@@ -1,20 +1,22 @@
 ---
-# Material Darker, to match the Ptyxis palette and nvim.
-# Backgrounds are "default", so the terminal background shows through.
-white: &white "#EEFFFF"
-text: &text "#B0BEC5"
-gray: &gray "#616161"
-border: &border "#474747"
-selection: &selection "#404040"
-black: &black "#191A1C"
-red: &red "#F07178"
-error: &error "#FF5370"
-orange: &orange "#F78C6C"
-yellow: &yellow "#FFCB6B"
-green: &green "#C3E88D"
-cyan: &cyan "#89DDFF"
-blue: &blue "#82AAFF"
-purple: &purple "#C792EA"
+# Colors from material_darker in group_vars/fedora.yml, to match the terminals
+# and nvim. Backgrounds are "default", so the terminal background shows through.
+{# ansi[8] to ansi[14]: bright gray, red, green, yellow, blue, magenta, cyan #}
+{% set ansi = material_darker.colors %}
+white: &white "{{ material_darker.foreground }}"
+text: &text "{{ material_darker.text }}"
+gray: &gray "{{ ansi[8] }}"
+border: &border "{{ material_darker.border }}"
+selection: &selection "{{ material_darker.selection }}"
+black: &black "{{ material_darker.background }}"
+red: &red "{{ ansi[9] }}"
+error: &error "{{ material_darker.error }}"
+orange: &orange "{{ material_darker.orange }}"
+yellow: &yellow "{{ ansi[11] }}"
+green: &green "{{ ansi[10] }}"
+cyan: &cyan "{{ ansi[14] }}"
+blue: &blue "{{ ansi[12] }}"
+purple: &purple "{{ ansi[13] }}"
 
 k9s:
   body:

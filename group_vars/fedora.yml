@@ -8,7 +8,9 @@ git_user_name: !vault |
   34616466363133393831653166316233633836356535333937653430393937366438
 
 # Material Darker, as in IntelliJ with the Material Theme UI plugin. The
-# terminal roles (ghostty, ptyxis) make their palettes from these colors.
+# terminal roles (ghostty, ptyxis) and the k9s skin (k8s-cli-tools) make their
+# palettes from these colors. nvim takes its colors from material.nvim, and
+# colorscheme.lua sets the background and the comment gray (color 8) again.
 # Background, foreground, cursor and titlebar come from the IntelliJ scheme.
 # The 16 colors are the material.nvim darker terminal colors, as in the nvim
 # terminal, but color 8 is the IntelliJ console gray: #474747 is hard to read.
@@ -19,6 +21,13 @@ material_darker:
   cursor_foreground: "#191A1C"
   titlebar_background: "#212121"
   titlebar_foreground: "#EEFFFF"
+  # More material.nvim darker colors, for the k9s skin. border is its
+  # editor.disabled. colorscheme.lua uses a darker selection.
+  text: "#B0BEC5"
+  border: "#474747"
+  selection: "#404040"
+  error: "#FF5370"
+  orange: "#F78C6C"
   colors:
     - "#000000"
     - "#DC6068"

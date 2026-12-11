@@ -15,10 +15,16 @@
   when: (role_path ~ '/files/k8s-cli-tools-' ~ item ~ '.toml') is file
   notify: Mise install
 
+- name: Create the k9s skins directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.config/k9s/skins"
+    state: directory
+    mode: "0755"
+
 - name: Install the k9s Material Darker skin
-  ansible.builtin.copy:
-    src: material-darker.yaml
-    dest: "{{ ansible_facts['user_dir'] }}/.config/k9s/skins/"
+  ansible.builtin.template:
+    src: material-darker.yaml.j2
+    dest: "{{ ansible_facts['user_dir'] }}/.config/k9s/skins/material-darker.yaml"
     mode: "0644"
 
 # k9s writes config.yaml only when it is missing, so the playbook can own it
