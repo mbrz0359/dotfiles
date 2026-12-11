@@ -57,29 +57,35 @@ fi
 # Lint like CI before each commit. Vault-encrypted files aren't Markdown until decrypted.
 git grep -Lz '^\$ANSIBLE_VAULT' -- '*.md' | xargs -0r markdownlint-cli2
 
-# Staged encrypted Markdown and scripts, which CI can't lint: decrypt the staged
-# content into a private folder and lint it there, with the same paths. One file
-# at a time, as parallel keyring queries fail at random (see AGENTS.md).
+# Staged encrypted Markdown, scripts, jq programs and zsh files, which CI can't
+# lint: decrypt the staged content into a private folder and lint it there, with
+# the same paths. One file at a time, as parallel keyring queries fail at random
+# (see AGENTS.md).
 encrypted=()
 while IFS= read -r -d '' path; do
   is_vault ":$path" && encrypted+=("$path")
-done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.md' 'roles/scripts/files/bin/')
+done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.md' '*.jq' '*.zsh' 'roles/scripts/files/bin/')
 if [ "${#encrypted[@]}" -gt 0 ]; then
   repo=$PWD
   plain=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
   trap 'rm -rf "$plain"' EXIT
   markdown=()
   shell=()
+  jq=()
+  zsh=()
   for path in "${encrypted[@]}"; do
     mkdir -p "$plain/$(dirname "$path")"
     git show ":$path" | ANSIBLE_VAULT_IDENTITY_LIST="${ANSIBLE_VAULT_IDENTITY_LIST:-default@$repo/vault-keyring-client.sh}" \
       ansible-vault decrypt --output "$plain/$path" -
-    if [[ $path == *.md ]]; then
-      markdown+=("$path")
-    else
-      IFS= read -r shebang <"$plain/$path" || true
-      [[ $shebang =~ ^#!.*[/\ ](ba)?sh([[:space:]]|$) ]] && shell+=("$path")
-    fi
+    case $path in
+      *.md) markdown+=("$path") ;;
+      *.jq) jq+=("$path") ;;
+      *.zsh) zsh+=("$path") ;;
+      *)
+        IFS= read -r shebang <"$plain/$path" || true
+        [[ $shebang =~ ^#!.*[/\ ](ba)?sh([[:space:]]|$) ]] && shell+=("$path")
+        ;;
+    esac
   done
   # Exit codes after the folder is gone: exec at the end skips the EXIT trap
   lint=0
@@ -89,6 +95,20 @@ if [ "${#encrypted[@]}" -gt 0 ]; then
   if [ "${#shell[@]}" -gt 0 ]; then
     (cd "$plain" && shellcheck "${shell[@]}") || lint=1
   fi
+  # A compile error is exit code 3. Run without input and with an unknown mode,
+  # a valid program may still fail at run time (5).
+  for path in "${jq[@]}"; do
+    code=0
+    errors=$(cd "$plain" && jq -n --arg mode x -f "$path" 2>&1 >/dev/null) || code=$?
+    if [ "$code" -eq 3 ]; then
+      printf '%s\n' "$errors" >&2
+      lint=1
+    fi
+  done
+  # Syntax only: -n parses the file without running it
+  for path in "${zsh[@]}"; do
+    (cd "$plain" && zsh -n "$path") || lint=1
+  done
   rm -rf "$plain"
   trap - EXIT
   [ "$lint" -eq 0 ] || exit 1
