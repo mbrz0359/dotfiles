@@ -33,10 +33,17 @@
       - "--chmod=D0755,F0644"
       # The file copies below change the times of the folders
       - "--omit-dir-times"
+      # Remove the files that the repo removed: a deleted plugin spec would stay active
+      - "--delete"
       # Vault-encrypted: rsync would copy it encrypted
       - "--exclude=/spell/en.utf-8.add"
       # Copied below, so that only a change to it restores the plugins
       - "--exclude=/lazy-lock.json"
+      # Files of this host only, which --delete keeps because they are excluded:
+      # :LazyExtras, zg and the compiled spell files
+      - "--exclude=/lazyvim.json"
+      - "--exclude=/spell/local.utf-8.add*"
+      - "--exclude=/spell/*.spl"
 
 # lazy.nvim rewrites lazy-lock.json on update: update plugins in the repo.
 # The restore contacts every plugin's remote and takes about 40 seconds.
