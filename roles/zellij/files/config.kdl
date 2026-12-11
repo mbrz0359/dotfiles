@@ -132,7 +132,7 @@ keybinds clear-defaults=true {
     // runs nvim it sends Alt h/j/k/l on to smart-splits.nvim, which moves between
     // nvim splits and runs zellij move-focus(-or-tab) at the edge. Elsewhere it
     // moves the focus.
-    // The plugin keeps the options of its first command, so each bind repeats them.
+    // The navigator alias in plugins {} sets the plugin URL and its Alt modifier.
     shared_among "normal" "locked" {
         bind "Alt +" { Resize "Increase"; }
         bind "Alt -" { Resize "Decrease"; }
@@ -141,24 +141,24 @@ keybinds clear-defaults=true {
         bind "Alt ]" { NextSwapLayout; }
         bind "Alt f" { ToggleFloatingPanes; }
         bind "Alt h" "Alt left" {
-            MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
-                name "move_focus_or_tab"; payload "left"; move_mod "alt";
+            MessagePlugin "navigator" {
+                name "move_focus_or_tab"; payload "left";
             };
         }
         bind "Alt i" { MoveTab "left"; }
         bind "Alt j" "Alt down" {
-            MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
-                name "move_focus"; payload "down"; move_mod "alt";
+            MessagePlugin "navigator" {
+                name "move_focus"; payload "down";
             };
         }
         bind "Alt k" "Alt up" {
-            MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
-                name "move_focus"; payload "up"; move_mod "alt";
+            MessagePlugin "navigator" {
+                name "move_focus"; payload "up";
             };
         }
         bind "Alt l" "Alt right" {
-            MessagePlugin "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
-                name "move_focus_or_tab"; payload "right"; move_mod "alt";
+            MessagePlugin "navigator" {
+                name "move_focus_or_tab"; payload "right";
             };
         }
         bind "Alt n" { NewPane; }
@@ -240,6 +240,9 @@ plugins {
     configuration location="zellij:configuration"
     filepicker location="zellij:strider" {
         cwd "/"
+    }
+    navigator location="https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm" {
+        move_mod "alt"
     }
     plugin-manager location="zellij:plugin-manager"
     session-manager location="zellij:session-manager"
