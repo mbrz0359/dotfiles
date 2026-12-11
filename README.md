@@ -47,4 +47,4 @@ CI runs `ansible-lint --offline` (it includes the syntax check) and the Renovate
 git config core.hooksPath .githooks
 ```
 
-The hooks also reject staged changes, file names and commit messages that contain a word from `~/.config/dotfiles/denylist`. The list stays outside the repository: put one word or phrase on each line.
+The hooks also check that exactly the files that [`.gitattributes`](.gitattributes) marks with `vault` are staged encrypted, and reject staged changes, file names and commit messages that contain a word from `~/.config/dotfiles/denylist`. The list stays outside the repository: put one word or phrase on each line.

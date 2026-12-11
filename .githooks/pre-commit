@@ -1,17 +1,58 @@
 #!/usr/bin/env bash
 set -eu -o pipefail
 
-# Keep encrypted files encrypted: the repository is public
+# Keep encrypted files encrypted: the repository is public. In .gitattributes,
+# vault=<generic name> marks the files that must be encrypted, and only those
+# may be. A file that HEAD has encrypted stays encrypted, marked or not. A
+# change to .gitattributes can change any file, so then all files are checked.
+# The loops below wait for their process substitution: set -e does not see
+# its exit code.
 is_vault() {
+  # shellcheck disable=SC2016 # a literal $
   [ "$(git show "$1" 2>/dev/null | head -c 14)" = '$ANSIBLE_VAULT' ]
 }
-status=0
+declare -A staged=()
 while IFS= read -r -d '' path; do
-  if is_vault "HEAD:$path" && ! is_vault ":$path"; then
-    echo "pre-commit: $path is encrypted in HEAD but staged as plaintext" >&2
-    status=1
-  fi
-done < <(git diff --cached --name-only -z --diff-filter=M)
+  staged[$path]=1
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+wait "$!"
+if git diff --cached --quiet -- .gitattributes; then
+  paths=("${!staged[@]}")
+else
+  mapfile -d '' -t paths < <(git ls-files -z)
+  wait "$!"
+fi
+status=0
+encrypted=()
+if [ "${#paths[@]}" -gt 0 ]; then
+  # check-attr -z prints the path, the attribute and its value
+  while IFS= read -r -d '' path && IFS= read -r -d '' _attr && IFS= read -r -d '' value; do
+    case $value in
+      unspecified | unset)
+        if is_vault ":$path"; then
+          echo "pre-commit: $path is encrypted: mark it vault=<generic name> in .gitattributes" >&2
+          status=1
+        elif is_vault "HEAD:$path"; then
+          echo "pre-commit: $path is encrypted in HEAD but staged as plaintext" >&2
+          status=1
+        fi
+        ;;
+      set)
+        echo "pre-commit: $path: the vault attribute needs a generic name, vault=<name>" >&2
+        status=1
+        ;;
+      *)
+        if ! is_vault ":$path"; then
+          echo "pre-commit: $path is staged as plaintext, but .gitattributes marks it encrypted" >&2
+          status=1
+        elif [ -n "${staged[$path]-}" ]; then
+          encrypted+=("$path")
+        fi
+        ;;
+    esac
+  done < <(printf '%s\0' "${paths[@]}" | git check-attr --cached -z --stdin vault)
+  wait "$!"
+fi
 [ "$status" -eq 0 ] || exit 1
 
 # Words from the denylist (see denied-words) in the paths or added lines of
@@ -54,18 +95,18 @@ EOF
   exit 1
 fi
 
-# Lint like CI before each commit. Vault-encrypted files aren't Markdown until decrypted.
-git grep -Lz '^\$ANSIBLE_VAULT' -- '*.md' | xargs -0r markdownlint-cli2
+# Lint like CI before each commit. Encrypted files aren't Markdown until decrypted.
+git ls-files -z -- ':(attr:!vault)*.md' | xargs -0r markdownlint-cli2
 
 # Staged encrypted Markdown, scripts, jq programs and zsh files, which CI can't
 # lint: decrypt the staged content into a private folder and lint it there, with
 # the same paths. One file at a time, as parallel keyring queries fail at random
 # (see AGENTS.md).
-encrypted=()
-while IFS= read -r -d '' path; do
-  is_vault ":$path" && encrypted+=("$path")
-done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.md' '*.jq' '*.zsh' 'roles/scripts/files/bin/')
-if [ "${#encrypted[@]}" -gt 0 ]; then
+lintable=()
+for path in "${encrypted[@]}"; do
+  case $path in *.md | *.jq | *.zsh | roles/claude/files/hooks/* | roles/scripts/files/bin/*) lintable+=("$path") ;; esac
+done
+if [ "${#lintable[@]}" -gt 0 ]; then
   repo=$PWD
   plain=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
   trap 'rm -rf "$plain"' EXIT
@@ -73,7 +114,7 @@ if [ "${#encrypted[@]}" -gt 0 ]; then
   shell=()
   jq=()
   zsh=()
-  for path in "${encrypted[@]}"; do
+  for path in "${lintable[@]}"; do
     mkdir -p "$plain/$(dirname "$path")"
     git show ":$path" | ANSIBLE_VAULT_IDENTITY_LIST="${ANSIBLE_VAULT_IDENTITY_LIST:-default@$repo/vault-keyring-client.sh}" \
       ansible-vault decrypt --output "$plain/$path" -

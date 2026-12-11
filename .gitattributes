@@ -1,0 +1,12 @@
+# Vault-encrypted files (see Secrets in AGENTS.md). The hooks read the vault
+# attribute: .githooks/pre-commit checks that these files, and only these, are
+# staged encrypted, and .githooks/commit-msg gives each its value as a generic
+# name for commit messages, with - for spaces. The last matching line wins.
+roles/backup/files/*/config.sh                    vault=a-backup-configuration
+roles/claude/files/hooks/guard-history-rewrite.sh vault=a-Claude-hook
+roles/claude/files/managed-settings.d/work.json   vault=the-Claude-settings-of-work-computers
+roles/claude/files/skills/work/**                 vault=a-work-Claude-skill
+roles/scripts/files/bin/**                        vault=a-script
+roles/vim/files/nvim/spell/en.utf-8.add           vault=the-nvim-spell-file
+roles/zsh/files/zsh/work/**                       vault=a-work-shell-function
+roles/zsh/files/zsh/work/environment.zsh          vault=the-work-shell-environment

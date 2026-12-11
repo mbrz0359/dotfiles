@@ -31,9 +31,9 @@ jobs:
       # refreshing schemas over the network.
       - name: ansible-lint
         run: ansible-lint --offline
-      # Vault-encrypted files aren't Markdown until decrypted
+      # Encrypted files (the vault attribute in .gitattributes) aren't Markdown until decrypted
       - name: markdownlint
         shell: bash
-        run: git grep -Lz '^\$ANSIBLE_VAULT' -- '*.md' | xargs -0r markdownlint-cli2
+        run: git ls-files -z -- ':(attr:!vault)*.md' | xargs -0r markdownlint-cli2
       - name: Renovate config validator
         run: npx --yes --package renovate -- renovate-config-validator --strict renovate.json
