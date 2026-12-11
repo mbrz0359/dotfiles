@@ -87,7 +87,9 @@ return {
       -- The lang.java test mappings run the compiled classes in target/, which
       -- jdtls updates only when a file is saved. An unsaved change, or a build
       -- that did not finish, runs the old test, and it passes. Save all files
-      -- and build the workspace first.
+      -- and build the workspace first. These mappings replace neotest-java,
+      -- which runs its own JUnit console jar: that jar needs Java 17, so
+      -- JDK 11 projects failed.
       opts.on_attach = function(args)
         local jdtls_dap = require("jdtls.dap")
         require("which-key").add({

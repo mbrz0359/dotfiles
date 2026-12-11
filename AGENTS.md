@@ -18,13 +18,21 @@ The agent's shell is bash and doesn't load the zsh config, so set the vault pass
 export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
 ```
 
-- ayem (over SSH, passwordless sudo): `ansible-playbook local.yml -l ayem [--check]`
+- ayem (over SSH, passwordless sudo): `ansible-playbook local.yml -l ayem [--check]`. Do a `--check` run for changes to the `pi` play.
 - Local desktop: `ansible-playbook local.yml -l maciej-pc -K` needs my sudo password (`hosts` sets a local connection for it). Ask me to run it in my own terminal; `!` can't read the password.
-- CI (`.github/workflows/ci.yml`) runs `ansible-lint` (profile `production`, see `.ansible-lint`; it includes the syntax check), `markdownlint-cli2` (see `.markdownlint-cli2.yaml`; it skips vault-encrypted files) and the Renovate config validator, in a `fedora:45` container with Fedora's `ansible-core`, `python3-ansible-lint` and `markdownlint-cli2`. `.githooks/pre-commit` runs the same lints before each commit (enabled by `git config core.hooksPath .githooks`): ansible-lint from the same dnf packages, markdownlint-cli2 from mise. Only the hook also runs StyLua (mise), a Lua formatter, with the `stylua.toml` next to the Lua files, and checks the nvim config with lua-language-server (mise, `.luarc.json`, also read by editors and Claude Code). It runs ansible-lint only when YAML files or its config are staged and, like CI, without the vault password: with it, the parallel syntax checks query the keyring and fail at random. Only the hook checks staged encrypted files: it decrypts them, then runs markdownlint-cli2 on Markdown, shellcheck on scripts, a jq compile check on `*.jq` and `zsh -n` on `*.zsh`. Do a `--check` run against ayem for changes to the `pi` play.
+- Checks: CI (`.github/workflows/ci.yml`) runs ansible-lint, markdownlint-cli2, the hook tests and the Renovate config validator. `.githooks/pre-commit` runs all but the Renovate validator before each commit, plus StyLua and lua-language-server on Lua and lints of the staged encrypted files, which CI can't read. Its comments say what runs when. Run ansible-lint with `ANSIBLE_VAULT_IDENTITY_LIST` unset, as CI and the hook do: with the password, the parallel syntax checks query the keyring and fail at random.
 - Install tools only through the playbook: add the tool to the right `cli-tools-<group>.toml`, then ask me to run the playbook, and test the tool after that run. It is not on `PATH` before then: its mise shim refuses to run.
-- Test changes to the nvim config with `roles/vim/tests/nvim-headless` (see its header).
-- Read an nvim plugin's source and `doc/` in `~/.local/share/nvim/lazy/<plugin>`, not on the web. To read a plugin that is not in the config yet, add its spec and run `nvim-headless`, which installs it.
 - Test tasks that need no `become` without my sudo password: copy them into a scratch role, with `dest` in the scratchpad and `debug` handlers of the same names, and run that role on `localhost` with `-c local`.
+
+## nvim
+
+The `vim` role copies `roles/vim/files/nvim` to `~/.config/nvim` on each run: change the repository's copy.
+
+- Test changes with `roles/vim/tests/nvim-headless` (see its header).
+- Read a plugin's source and `doc/` in `~/.local/share/nvim/lazy/<plugin>`, not on the web. To read a plugin that is not in the config yet, add its spec and run `nvim-headless`, which installs it.
+- Turn on LazyVim extras in `lua/config/lazy.lua`. `:LazyExtras` writes `lazyvim.json`, which stays on one host.
+- Update plugins only on the desktop: `:Lazy update`, then copy `~/.config/nvim/lazy-lock.json` into the repository. The other hosts restore that lock file. Renovate does not update it.
+- Add spelling words to the encrypted `spell/en.utf-8.add`. `zg` keeps a word on one host only.
 
 ## Secrets
 
