@@ -20,7 +20,7 @@ fi
 # The tests of the Claude hooks, when they change. The guard and its tests are
 # encrypted: decrypt their staged content, with the same paths.
 if ! git diff --cached --quiet -- roles/claude/files/hooks roles/claude/tests; then
-  bats roles/claude/tests/show-commit.bats
+  git ls-files -z -- ':(attr:!vault)roles/claude/tests/*.bats' | xargs -0 bats
   guard=(roles/claude/files/hooks/guard-history-rewrite.sh roles/claude/tests/guard-history-rewrite.bats)
   tmp=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
   git checkout-index --prefix="$tmp/" -- "${guard[@]}"

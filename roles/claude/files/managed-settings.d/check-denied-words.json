@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/libexec/claude-code/check-denied-words.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

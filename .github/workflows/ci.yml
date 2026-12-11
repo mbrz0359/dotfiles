@@ -35,8 +35,8 @@ jobs:
       - name: markdownlint
         shell: bash
         run: git ls-files -z -- ':(attr:!vault)*.md' | xargs -0r markdownlint-cli2
-      # The guard-history-rewrite tests are encrypted: only pre-commit runs them
+      # The encrypted tests (the vault attribute) only pre-commit runs
       - name: Hook tests
-        run: bats .githooks/tests roles/claude/tests/show-commit.bats
+        run: git ls-files -z -- ':(attr:!vault)roles/claude/tests/*.bats' | xargs -0 bats .githooks/tests
       - name: Renovate config validator
         run: npx --yes --package renovate -- renovate-config-validator --strict renovate.json
