@@ -18,7 +18,7 @@ jobs:
     steps:
       # git first, so checkout clones the repository instead of downloading an archive without .git
       - name: Install tools
-        run: dnf install -y git ansible-core python3-ansible-lint markdownlint-cli2 nodejs-npm bats
+        run: dnf install -y git ansible-core python3-ansible-lint markdownlint-cli2 nodejs-npm bats jq
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The container runs as root but the runner user owns the checkout, and checkout trusts it
       # only during its own step
