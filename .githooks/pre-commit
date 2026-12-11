@@ -11,6 +11,22 @@ if ! git diff --cached --quiet -- .githooks; then
   bats .githooks/tests
 fi
 
+# The tests of the Claude hooks, when they change. The guard and its tests are
+# encrypted: decrypt them into a private folder, with the same paths.
+if ! git diff --cached --quiet -- roles/claude/files/hooks roles/claude/tests; then
+  bats roles/claude/tests/show-commit.bats
+  (
+    tests=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
+    trap 'rm -rf "$tests"' EXIT
+    for path in roles/claude/files/hooks/guard-history-rewrite.sh roles/claude/tests/guard-history-rewrite.bats; do
+      mkdir -p "$tests/$(dirname "$path")"
+      ANSIBLE_VAULT_IDENTITY_LIST="${ANSIBLE_VAULT_IDENTITY_LIST:-default@$PWD/vault-keyring-client.sh}" \
+        ansible-vault decrypt --output "$tests/$path" "$path"
+    done
+    bats "$tests/roles/claude/tests/guard-history-rewrite.bats"
+  )
+fi
+
 # ansible-lint --offline (at the end) and the playbook use the installed
 # collections: they must be the versions requirements.yml pins
 if ! python3 - <<'EOF'; then

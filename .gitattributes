@@ -6,6 +6,7 @@ roles/backup/files/*/config.sh                    vault=a-backup-configuration
 roles/claude/files/hooks/guard-history-rewrite.sh vault=a-Claude-hook
 roles/claude/files/managed-settings.d/work.json   vault=the-Claude-settings-of-work-computers
 roles/claude/files/skills/work/**                 vault=a-work-Claude-skill
+roles/claude/tests/guard-history-rewrite.bats     vault=the-Claude-hook-tests
 roles/scripts/files/bin/**                        vault=a-script
 roles/vim/files/nvim/spell/en.utf-8.add           vault=the-nvim-spell-file
 roles/zsh/files/zsh/work/**                       vault=a-work-shell-function

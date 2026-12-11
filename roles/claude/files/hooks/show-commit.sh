@@ -13,7 +13,9 @@ set -euo pipefail
 git="git([[:space:]]+(-[cC][[:space:]]+(\"[^\"]*\"|'[^']*'|[^[:space:]]+)|-[^[:space:]]+))*[[:space:]]+"
 commit="${git}commit([[:space:]]|\$)"
 grep -Eq "$commit" <<<"$cmd" || exit 0
-git -C "${cwd:-.}" rev-parse --verify -q HEAD >/dev/null 2>&1 || exit 0
+# A commit made in another repository, or git commit only as text (a heredoc), leaves an old HEAD here
+committed=$(git -C "${cwd:-.}" log -1 --format=%ct 2>/dev/null) || exit 0
+((EPOCHSECONDS - committed <= 60)) || exit 0
 
 # Not head: with pipefail, git gets SIGPIPE on a long list and the script ends.
 files=$(git -C "${cwd:-.}" show --stat=120 --stat-count=40 --format='HEAD is now %h %s' HEAD)
