@@ -10,6 +10,8 @@
     - name: Add Ghostty repository
       community.general.copr:
         name: scottames/ghostty
+        # Asahi Remix has no chroot of its own: use the matching Fedora one
+        chroot: "fedora-{{ ansible_facts['distribution_major_version'] }}-{{ ansible_facts['architecture'] }}"
 
     - name: Install Ghostty package
       ansible.builtin.package:
