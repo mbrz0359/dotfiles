@@ -67,6 +67,14 @@
     mode: "0644"
   become: true
 
+# mise updates Claude Code, so its own updater only shows an update notice
+- name: Turn off the Claude auto-updater
+  ansible.builtin.copy:
+    src: managed-settings.d/auto-updater.json
+    dest: /etc/claude-code/managed-settings.d/
+    mode: "0644"
+  become: true
+
 # Outside ~/.claude, so Claude cannot change its own hooks. The history-rewrite
 # guard is vault-encrypted: copy decrypts it, and diff would show its content.
 - name: Install the Claude hooks
