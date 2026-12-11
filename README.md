@@ -41,7 +41,7 @@ To add another vault ID, store it with `vault-id <id>` and append `,<id>@$HOME/W
 
 ## Checks
 
-CI runs `ansible-lint --offline` (it includes the syntax check) and the Renovate config validator in a Fedora container, with the `ansible-core` and `python3-ansible-lint` packages the `cli-tools` role installs on desktops. The pre-commit hook in [`.githooks/`](.githooks) runs the same lint before each commit, or by hand with `.githooks/pre-commit`. Enable it once per clone:
+CI runs `ansible-lint --offline` (it includes the syntax check) and the Renovate config validator in a Fedora container, with the `ansible-core` and `python3-ansible-lint` packages the `cli-tools` role installs on desktops. The pre-commit hook in [`.githooks/`](.githooks) runs the same lint before each commit, but only when YAML files or the ansible-lint config are staged. For a full lint, run `ansible-lint --offline`. Enable the hook once per clone:
 
 ```sh
 git config core.hooksPath .githooks

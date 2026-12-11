@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -eu -o pipefail
 
+export ANSIBLE_VAULT_IDENTITY_LIST="${ANSIBLE_VAULT_IDENTITY_LIST:-default@$PWD/vault-keyring-client.sh}"
+# Decrypted files go in a private folder, which each step removes when it is
+# done. The trap removes it if a step fails.
+tmp=
+trap '[ -z "$tmp" ] || rm -rf "$tmp"' EXIT
+
 # Encryption and denied words (see check-secrets). It prints the staged
 # encrypted files; wait, as set -e does not see a process substitution.
 mapfile -d '' -t encrypted < <(.githooks/check-secrets)
@@ -12,24 +18,92 @@ if ! git diff --cached --quiet -- .githooks; then
 fi
 
 # The tests of the Claude hooks, when they change. The guard and its tests are
-# encrypted: decrypt them into a private folder, with the same paths.
+# encrypted: decrypt their staged content, with the same paths.
 if ! git diff --cached --quiet -- roles/claude/files/hooks roles/claude/tests; then
   bats roles/claude/tests/show-commit.bats
-  (
-    tests=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
-    trap 'rm -rf "$tests"' EXIT
-    for path in roles/claude/files/hooks/guard-history-rewrite.sh roles/claude/tests/guard-history-rewrite.bats; do
-      mkdir -p "$tests/$(dirname "$path")"
-      ANSIBLE_VAULT_IDENTITY_LIST="${ANSIBLE_VAULT_IDENTITY_LIST:-default@$PWD/vault-keyring-client.sh}" \
-        ansible-vault decrypt --output "$tests/$path" "$path"
-    done
-    bats "$tests/roles/claude/tests/guard-history-rewrite.bats"
-  )
+  guard=(roles/claude/files/hooks/guard-history-rewrite.sh roles/claude/tests/guard-history-rewrite.bats)
+  tmp=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
+  git checkout-index --prefix="$tmp/" -- "${guard[@]}"
+  (cd "$tmp" && ansible-vault decrypt "${guard[@]}")
+  bats "$tmp/roles/claude/tests/guard-history-rewrite.bats"
+  rm -rf "$tmp"
+  tmp=
 fi
 
-# ansible-lint --offline (at the end) and the playbook use the installed
-# collections: they must be the versions requirements.yml pins
-if ! python3 - <<'EOF'; then
+# Lint like CI before each commit. Encrypted files aren't Markdown until decrypted.
+git ls-files -z -- ':(attr:!vault)*.md' | xargs -0r markdownlint-cli2
+
+# Staged encrypted Markdown, scripts, jq programs and zsh files, which CI can't
+# lint: decrypt the staged content into the private folder and lint it there,
+# with the same paths. One ansible-vault call decrypts them all.
+lintable=()
+for path in "${encrypted[@]}"; do
+  case $path in *.md | *.jq | *.zsh | roles/claude/files/hooks/* | roles/scripts/files/bin/*) lintable+=("$path") ;; esac
+done
+if [ "${#lintable[@]}" -gt 0 ]; then
+  repo=$PWD
+  tmp=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
+  git checkout-index --prefix="$tmp/" -- "${lintable[@]}"
+  (cd "$tmp" && ansible-vault decrypt "${lintable[@]}")
+  markdown=()
+  shell=()
+  jq=()
+  zsh=()
+  for path in "${lintable[@]}"; do
+    case $path in
+      *.md) markdown+=("$path") ;;
+      *.jq) jq+=("$path") ;;
+      *.zsh) zsh+=("$path") ;;
+      *)
+        IFS= read -r shebang <"$tmp/$path" || true
+        [[ $shebang =~ ^#!.*[/\ ](ba)?sh([[:space:]]|$) ]] && shell+=("$path")
+        ;;
+    esac
+  done
+  # Run all the linters, then fail if one failed
+  lint=0
+  if [ "${#markdown[@]}" -gt 0 ]; then
+    (cd "$tmp" && markdownlint-cli2 --config "$repo/.markdownlint-cli2.yaml" "${markdown[@]}") || lint=1
+  fi
+  if [ "${#shell[@]}" -gt 0 ]; then
+    (cd "$tmp" && shellcheck "${shell[@]}") || lint=1
+  fi
+  # A compile error is exit code 3. Run without input and with an unknown mode,
+  # a valid program may still fail at run time (5).
+  for path in "${jq[@]}"; do
+    code=0
+    errors=$(cd "$tmp" && jq -n --arg mode x -f "$path" 2>&1 >/dev/null) || code=$?
+    if [ "$code" -eq 3 ]; then
+      printf '%s\n' "$errors" >&2
+      lint=1
+    fi
+  done
+  # Syntax only: -n parses the file without running it
+  for path in "${zsh[@]}"; do
+    (cd "$tmp" && zsh -n "$path") || lint=1
+  done
+  rm -rf "$tmp"
+  tmp=
+  [ "$lint" -eq 0 ] || exit 1
+fi
+# Lua formatting, only here and not in CI. The stylua.toml next to the Lua files sets their style.
+git ls-files -z '*.lua' | xargs -0r stylua --check
+# Lua lint and type check of the nvim config, also only here: the library is nvim's
+# runtime and the installed plugins (.luarc.json). Only when Lua changes,
+# as it takes a few seconds.
+if ! git diff --cached --quiet -- '*.lua' .luarc.json; then
+  # Each run replaces the logs of the last one
+  lua-language-server --check=roles/vim/files/nvim --configpath="$PWD/.luarc.json" \
+    --checklevel=Warning --check_format=pretty --logpath="${XDG_CACHE_HOME:-$HOME/.cache}/lua-language-server-check"
+fi
+
+# ansible-lint, only when the files it reads change, as it takes a few seconds.
+# CI runs it on every push.
+if ! git diff --cached --quiet -- '*.yml' '*.yaml' '.ansible-lint*' '.config/ansible-lint*' .yamllint ansible.cfg hosts; then
+  # ansible-lint --offline and the playbook use the installed collections: they
+  # must be the versions requirements.yml pins. ansible-galaxy collection verify
+  # can't check this: it also fails on files that packages add, like __pycache__.
+  if ! python3 - <<'EOF'; then
 import json, subprocess, sys, yaml
 with open("requirements.yml") as f:
     pinned = {c["name"]: str(c["version"]) for c in yaml.safe_load(f)["collections"]}
@@ -45,79 +119,10 @@ for n in wrong:
     print(f"pre-commit: {n} {pinned[n]} is pinned, {installed.get(n, 'none')} is installed", file=sys.stderr)
 sys.exit(1 if wrong else 0)
 EOF
-  echo "pre-commit: run ansible-galaxy collection install -r requirements.yml" >&2
-  exit 1
-fi
-
-# Lint like CI before each commit. Encrypted files aren't Markdown until decrypted.
-git ls-files -z -- ':(attr:!vault)*.md' | xargs -0r markdownlint-cli2
-
-# Staged encrypted Markdown, scripts, jq programs and zsh files, which CI can't
-# lint: decrypt the staged content into a private folder and lint it there, with
-# the same paths. One file at a time, as parallel keyring queries fail at random
-# (see AGENTS.md).
-lintable=()
-for path in "${encrypted[@]}"; do
-  case $path in *.md | *.jq | *.zsh | roles/claude/files/hooks/* | roles/scripts/files/bin/*) lintable+=("$path") ;; esac
-done
-if [ "${#lintable[@]}" -gt 0 ]; then
-  repo=$PWD
-  plain=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
-  trap 'rm -rf "$plain"' EXIT
-  markdown=()
-  shell=()
-  jq=()
-  zsh=()
-  for path in "${lintable[@]}"; do
-    mkdir -p "$plain/$(dirname "$path")"
-    git show ":$path" | ANSIBLE_VAULT_IDENTITY_LIST="${ANSIBLE_VAULT_IDENTITY_LIST:-default@$repo/vault-keyring-client.sh}" \
-      ansible-vault decrypt --output "$plain/$path" -
-    case $path in
-      *.md) markdown+=("$path") ;;
-      *.jq) jq+=("$path") ;;
-      *.zsh) zsh+=("$path") ;;
-      *)
-        IFS= read -r shebang <"$plain/$path" || true
-        [[ $shebang =~ ^#!.*[/\ ](ba)?sh([[:space:]]|$) ]] && shell+=("$path")
-        ;;
-    esac
-  done
-  # Exit codes after the folder is gone: exec at the end skips the EXIT trap
-  lint=0
-  if [ "${#markdown[@]}" -gt 0 ]; then
-    (cd "$plain" && markdownlint-cli2 --config "$repo/.markdownlint-cli2.yaml" "${markdown[@]}") || lint=1
+    echo "pre-commit: run ansible-galaxy collection install -r requirements.yml" >&2
+    exit 1
   fi
-  if [ "${#shell[@]}" -gt 0 ]; then
-    (cd "$plain" && shellcheck "${shell[@]}") || lint=1
-  fi
-  # A compile error is exit code 3. Run without input and with an unknown mode,
-  # a valid program may still fail at run time (5).
-  for path in "${jq[@]}"; do
-    code=0
-    errors=$(cd "$plain" && jq -n --arg mode x -f "$path" 2>&1 >/dev/null) || code=$?
-    if [ "$code" -eq 3 ]; then
-      printf '%s\n' "$errors" >&2
-      lint=1
-    fi
-  done
-  # Syntax only: -n parses the file without running it
-  for path in "${zsh[@]}"; do
-    (cd "$plain" && zsh -n "$path") || lint=1
-  done
-  rm -rf "$plain"
-  trap - EXIT
-  [ "$lint" -eq 0 ] || exit 1
+  # Without the vault password (see AGENTS.md), and without the deprecation
+  # warnings of the callback plugins it loads
+  env -u ANSIBLE_VAULT_IDENTITY_LIST ANSIBLE_DEPRECATION_WARNINGS=False ansible-lint --offline
 fi
-# Lua formatting, only here and not in CI. The stylua.toml next to the Lua files sets their style.
-git ls-files -z '*.lua' | xargs -0r stylua --check
-# Lua lint and type check of the nvim config, also only here: the library is nvim's
-# runtime and the installed plugins (.luarc.json). Only when Lua changes,
-# as it takes a few seconds.
-if ! git diff --cached --quiet -- '*.lua' .luarc.json; then
-  # Each run replaces the logs of the last one
-  lua-language-server --check=roles/vim/files/nvim --configpath="$PWD/.luarc.json" \
-    --checklevel=Warning --check_format=pretty --logpath="${XDG_CACHE_HOME:-$HOME/.cache}/lua-language-server-check"
-fi
-# Without the vault password (see AGENTS.md), and without the deprecation
-# warnings of the callback plugins it loads
-exec env -u ANSIBLE_VAULT_IDENTITY_LIST ANSIBLE_DEPRECATION_WARNINGS=False ansible-lint --offline
