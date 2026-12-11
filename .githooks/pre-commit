@@ -7,6 +7,16 @@ export ANSIBLE_VAULT_IDENTITY_LIST="${ANSIBLE_VAULT_IDENTITY_LIST:-default@$PWD/
 tmp=
 trap '[ -z "$tmp" ] || rm -rf "$tmp"' EXIT
 
+# Runs a command and shows its output only when it fails: a passing commit
+# prints nothing
+quiet() {
+  local out
+  if ! out=$("$@" 2>&1); then
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+}
+
 # Encryption and denied words (see check-secrets). It prints the staged
 # encrypted files; wait, as set -e does not see a process substitution.
 mapfile -d '' -t encrypted < <(.githooks/check-secrets)
@@ -14,24 +24,24 @@ wait "$!"
 
 # The tests of the secrets checks, when the hooks change
 if ! git diff --cached --quiet -- .githooks; then
-  bats .githooks/tests
+  quiet bats .githooks/tests
 fi
 
 # The tests of the Claude hooks, when they change. The guard and its tests are
 # encrypted: decrypt their staged content, with the same paths.
 if ! git diff --cached --quiet -- roles/claude/files/hooks roles/claude/tests; then
-  git ls-files -z -- ':(attr:!vault)roles/claude/tests/*.bats' | xargs -0 bats
+  git ls-files -z -- ':(attr:!vault)roles/claude/tests/*.bats' | quiet xargs -0 bats
   guard=(roles/claude/files/hooks/guard-history-rewrite.sh roles/claude/tests/guard-history-rewrite.bats)
   tmp=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
   git checkout-index --prefix="$tmp/" -- "${guard[@]}"
-  (cd "$tmp" && ansible-vault decrypt "${guard[@]}")
-  bats "$tmp/roles/claude/tests/guard-history-rewrite.bats"
+  (cd "$tmp" && quiet ansible-vault decrypt "${guard[@]}")
+  quiet bats "$tmp/roles/claude/tests/guard-history-rewrite.bats"
   rm -rf "$tmp"
   tmp=
 fi
 
 # Lint like CI before each commit. Encrypted files aren't Markdown until decrypted.
-git ls-files -z -- ':(attr:!vault)*.md' | xargs -0r markdownlint-cli2
+git ls-files -z -- ':(attr:!vault)*.md' | quiet xargs -0r markdownlint-cli2
 
 # Staged encrypted Markdown, scripts, jq programs and zsh files, which CI can't
 # lint: decrypt the staged content into the private folder and lint it there,
@@ -44,7 +54,7 @@ if [ "${#lintable[@]}" -gt 0 ]; then
   repo=$PWD
   tmp=$(mktemp -d -p "${XDG_RUNTIME_DIR:-/tmp}")
   git checkout-index --prefix="$tmp/" -- "${lintable[@]}"
-  (cd "$tmp" && ansible-vault decrypt "${lintable[@]}")
+  (cd "$tmp" && quiet ansible-vault decrypt "${lintable[@]}")
   markdown=()
   shell=()
   jq=()
@@ -63,7 +73,7 @@ if [ "${#lintable[@]}" -gt 0 ]; then
   # Run all the linters, then fail if one failed
   lint=0
   if [ "${#markdown[@]}" -gt 0 ]; then
-    (cd "$tmp" && markdownlint-cli2 --config "$repo/.markdownlint-cli2.yaml" "${markdown[@]}") || lint=1
+    (cd "$tmp" && quiet markdownlint-cli2 --config "$repo/.markdownlint-cli2.yaml" "${markdown[@]}") || lint=1
   fi
   if [ "${#shell[@]}" -gt 0 ]; then
     (cd "$tmp" && shellcheck "${shell[@]}") || lint=1
@@ -93,7 +103,7 @@ git ls-files -z '*.lua' | xargs -0r stylua --check
 # as it takes a few seconds.
 if ! git diff --cached --quiet -- '*.lua' .luarc.json; then
   # Each run replaces the logs of the last one
-  lua-language-server --check=roles/vim/files/nvim --configpath="$PWD/.luarc.json" \
+  quiet lua-language-server --check=roles/vim/files/nvim --configpath="$PWD/.luarc.json" \
     --checklevel=Warning --check_format=pretty --logpath="${XDG_CACHE_HOME:-$HOME/.cache}/lua-language-server-check"
 fi
 
@@ -124,5 +134,5 @@ EOF
   fi
   # Without the vault password (see AGENTS.md), and without the deprecation
   # warnings of the callback plugins it loads
-  env -u ANSIBLE_VAULT_IDENTITY_LIST ANSIBLE_DEPRECATION_WARNINGS=False ansible-lint --offline
+  quiet env -u ANSIBLE_VAULT_IDENTITY_LIST ANSIBLE_DEPRECATION_WARNINGS=False ansible-lint --offline
 fi
