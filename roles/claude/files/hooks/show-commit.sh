@@ -4,16 +4,20 @@
 # git add or git mv stays unstaged), and a check of only the subject line misses that.
 set -euo pipefail
 
-input=$(cat)
-cmd=$(jq -r '.tool_input.command // empty' <<<"$input")
-cwd=$(jq -r '.cwd // empty' <<<"$input")
+# One jq call: the two values end with NUL, because the command can hold newlines.
+{ IFS= read -r -d '' cwd; IFS= read -r -d '' cmd; } < <(jq -j '.cwd // "", "\u0000", .tool_input.command // "", "\u0000"') ||
+  exit 0
+[[ $cmd == *git* ]] || exit 0
 
-commit='git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+)*[[:space:]]+commit([[:space:]]|$)'
+# git and its global options (-C and -c take a value), as in guard-history-rewrite.sh
+git="git([[:space:]]+(-[cC][[:space:]]+(\"[^\"]*\"|'[^']*'|[^[:space:]]+)|-[^[:space:]]+))*[[:space:]]+"
+commit="${git}commit([[:space:]]|\$)"
 grep -Eq "$commit" <<<"$cmd" || exit 0
 git -C "${cwd:-.}" rev-parse --verify -q HEAD >/dev/null 2>&1 || exit 0
 
-files=$(git -C "${cwd:-.}" show --stat=120 --format='HEAD is now %h %s' HEAD | head -40)
-left=$(git -C "${cwd:-.}" status --short | head -40)
+# Not head: with pipefail, git gets SIGPIPE on a long list and the script ends.
+files=$(git -C "${cwd:-.}" show --stat=120 --stat-count=40 --format='HEAD is now %h %s' HEAD)
+left=$(git -C "${cwd:-.}" status --short | sed -n 1,40p)
 context="After git commit in ${cwd:-.}: ${files}
 
 Changes not in HEAD (git status --short):
