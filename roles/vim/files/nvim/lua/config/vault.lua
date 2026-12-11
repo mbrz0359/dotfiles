@@ -6,6 +6,26 @@ local M = {}
 
 local group = vim.api.nvim_create_augroup("ansible_vault", { clear = true })
 
+local function keep_off_disk(buf)
+  vim.bo[buf].swapfile = false
+  vim.bo[buf].undofile = false
+  vim.o.shadafile = "NONE"
+end
+
+-- ansible-vault edit and create open a plaintext copy in ~/.ansible/tmp and
+-- delete it after. Also keep no backup of it, and save no session: it would
+-- replace the session of the current directory with a file that is gone.
+vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
+  group = group,
+  pattern = "*/.ansible/tmp/ansible-local-*",
+  callback = function(ev)
+    keep_off_disk(ev.buf)
+    vim.o.backup = false
+    vim.o.writebackup = false
+    require("persistence").stop()
+  end,
+})
+
 local function is_vault_line(line)
   local text = vim.trim(line)
   return text:match("^%$ANSIBLE_VAULT;") ~= nil or text:match("^%x+$") ~= nil
@@ -36,9 +56,7 @@ local function decrypt_buffer(ev)
   if not first:match("^%$ANSIBLE_VAULT;") then
     return
   end
-  vim.bo[buf].swapfile = false
-  vim.bo[buf].undofile = false
-  vim.o.shadafile = "NONE"
+  keep_off_disk(buf)
   local plain = vault({ "decrypt", "--output", "-" }, buffer_text(buf))
   if not plain then
     return
