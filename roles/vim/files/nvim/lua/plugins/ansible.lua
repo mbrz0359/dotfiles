@@ -4,14 +4,6 @@
 -- query the keyring and fail at random.
 return {
   {
-    "mason-org/mason.nvim",
-    opts = function(_, opts)
-      opts.ensure_installed = vim.tbl_filter(function(name)
-        return name ~= "ansible-lint"
-      end, opts.ensure_installed or {})
-    end,
-  },
-  {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
