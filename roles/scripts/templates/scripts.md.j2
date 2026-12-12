@@ -4,13 +4,10 @@ These scripts are on `PATH`. When one fits the task, use it instead of writing y
 
 {% for name, path in scripts_by_name | dictsort %}
 {%   set head = lookup('ansible.builtin.file', path).splitlines()[:10] %}
-{%   set fields = {} %}
-{%   for key in ['Summary', 'Usage'] %}
-{%     set line = head | select('search', '^\\W*' ~ key ~ ':') | list | first | default('') %}
-{%     set _ = fields.update({key: line | regex_replace('^.*?' ~ key ~ ':\\s*', '') | regex_replace('\\s*(\\*/|-->|"""|\'\'\')\\s*$', '')}) %}
-{%   endfor %}
-{%   if fields.Summary %}
-- `{{ name }}`: {{ fields.Summary }}{% if fields.Usage %} Usage: {{ fields.Usage }}{% endif %}
+{%   set summary = head | select('search', '^\\W*Summary:') | first | default('') | regex_replace('^.*?Summary:\\s*', '') %}
+{%   set usage = head | select('search', '^\\W*Usage:') | first | default('') | regex_replace('^.*?Usage:\\s*', '') %}
+{%   if summary %}
+- `{{ name }}`: {{ summary }}{% if usage %} Usage: {{ usage }}{% endif %}
 
 {%   endif %}
 {% endfor %}

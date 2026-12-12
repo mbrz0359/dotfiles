@@ -5,15 +5,17 @@
     state: directory
     mode: "0755"
 
-# bin/<group>/ and bin/<host>/ apply to that group or host. The scripts are
-# vault-encrypted: copy decrypts them, and diff would show their content.
+# bin/<group>/ and bin/<host>/ apply to that group or host (scripts_by_name).
+# The scripts are vault-encrypted: copy decrypts them, and diff would show
+# their content.
 - name: Copy scripts
   ansible.builtin.copy:
-    src: "bin/{{ item }}/"
-    dest: "{{ scripts_dir }}/"
+    src: "{{ item.value }}"
+    dest: "{{ scripts_dir }}/{{ item.key }}"
     mode: "0755"
-  loop: "{{ config_layers }}"
-  when: (role_path ~ '/files/bin/' ~ item) is directory
+  loop: "{{ scripts_by_name | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
   diff: false
 
 - name: Find installed scripts
