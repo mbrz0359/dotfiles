@@ -4,12 +4,12 @@
     name: "{{ cli_tools_packages + cli_tools_group_packages }}"
   become: true
 
-# cli-tools-<group>.toml applies to the hosts in that group
+# cli-tools-<group|host>.toml applies to that group or host
 - name: Install cli tools with mise
   ansible.builtin.copy:
     src: "cli-tools-{{ item }}.toml"
     dest: "{{ mise_conf_dir }}/"
     mode: "0644"
-  loop: "{{ ['common'] + group_names }}"
+  loop: "{{ config_layers }}"
   when: (role_path ~ '/files/cli-tools-' ~ item ~ '.toml') is file
   notify: Mise install

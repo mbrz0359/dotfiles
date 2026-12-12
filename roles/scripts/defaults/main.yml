@@ -2,9 +2,7 @@
 # Not ~/.local/bin, where other tools put files: the role owns this directory.
 # .zshrc adds it to PATH.
 scripts_dir: "{{ ansible_facts['user_dir'] }}/.local/share/dotfiles/bin"
-# Folders of files/bin/ that apply to this host
-scripts_sources: "{{ ['common'] + group_names + [inventory_hostname] }}"
 # Script name -> source path. A later folder's script replaces one of the same name.
-scripts_dirs: "{{ scripts_sources | map('regex_replace', '^', role_path ~ '/files/bin/') | select('directory') }}"
+scripts_dirs: "{{ config_layers | map('regex_replace', '^', role_path ~ '/files/bin/') | select('directory') }}"
 scripts_files: "{{ query('ansible.builtin.fileglob', *(scripts_dirs | map('regex_replace', '$', '/*'))) }}"
 scripts_by_name: "{{ dict(scripts_files | map('basename') | zip(scripts_files)) }}"

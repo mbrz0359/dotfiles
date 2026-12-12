@@ -23,7 +23,7 @@
     src: "zsh/{{ item }}/"
     dest: "{{ ansible_facts['user_dir'] }}/.config/zsh/"
     mode: "0644"
-  loop: "{{ ['common'] + group_names + [inventory_hostname] }}"
+  loop: "{{ config_layers }}"
   when: (role_path ~ '/files/zsh/' ~ item) is directory
 
 - name: Install oh-my-zsh

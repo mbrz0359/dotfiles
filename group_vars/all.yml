@@ -1,6 +1,10 @@
 ---
 ansible_workspace_dir: "{{ ansible_facts['user_dir'] }}/Workspace/Ansible"
 
+# The names of the files and folders that apply to this host, in order: common,
+# its groups, then the host. Roles copy the ones that exist (see AGENTS.md).
+config_layers: "{{ ['common'] + group_names + [inventory_hostname] }}"
+
 ha_url: "http://kagrnak:8123"
 
 lan_hosts: !vault |
