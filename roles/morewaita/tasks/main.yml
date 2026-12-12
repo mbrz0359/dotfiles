@@ -5,17 +5,6 @@
     depth: 1
     dest: "{{ ansible_facts['user_dir'] }}/.local/share/icons/MoreWaita"
 
-- name: Remove the old MoreWaita clone
-  ansible.builtin.file:
-    path: "{{ ansible_workspace_dir }}/MoreWaita"
-    state: absent
-
-- name: Remove the old system-wide MoreWaita install
-  ansible.builtin.file:
-    path: /usr/share/icons/MoreWaita
-    state: absent
-  become: true
-
 - name: Set MoreWaita as current icon theme
   community.general.dconf:
     key: "/org/gnome/desktop/interface/icon-theme"

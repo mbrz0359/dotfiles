@@ -12,16 +12,6 @@
     dest: "{{ ansible_facts['user_dir'] }}/.config/ideavim/"
     mode: "0644"
 
-# nvim stops with an error when init.vim and init.lua are both there
-- name: Remove old vim-plug config
-  ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/{{ item }}"
-    state: absent
-  loop:
-    - .config/nvim/init.vim
-    - .config/nvim/plugged
-    - .local/share/nvim/site/autoload
-
 # rsync copies the folder in one step. The copy module runs two modules per
 # file, which took 7-15 seconds.
 - name: Copy nvim configuration

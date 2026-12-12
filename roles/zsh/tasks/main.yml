@@ -17,11 +17,6 @@
     dest: "{{ ansible_facts['user_dir'] }}/.zshrc"
     mode: "0644"
 
-- name: Remove old custom config
-  ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/.config/zsh/my-open-prs.zsh"
-    state: absent
-
 # zsh/<group>/ and zsh/<host>/ apply to that group or host
 - name: Copy custom config
   ansible.builtin.copy:
