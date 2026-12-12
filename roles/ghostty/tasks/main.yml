@@ -30,8 +30,8 @@
     dest: "{{ ansible_facts['user_dir'] }}/.config/ghostty/themes/Material Darker"
     mode: "0644"
 
-- name: Copy Ghostty configuration
-  ansible.builtin.copy:
-    src: config.ghostty
+- name: Write Ghostty configuration
+  ansible.builtin.template:
+    src: config.ghostty.j2
     dest: "{{ ansible_facts['user_dir'] }}/.config/ghostty/config.ghostty"
     mode: "0644"

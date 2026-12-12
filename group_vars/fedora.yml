@@ -7,6 +7,12 @@ git_user_name: !vault |
   3233336263346235310a383932376232653738366363326163316330636230663230626466313838
   34616466363133393831653166316233633836356535333937653430393937366438
 
+# The monospace font: the fonts role installs it and makes it the GNOME
+# monospace font, which Ptyxis uses. Ghostty sets it in its config.
+monospace_font:
+  family: JetBrainsMonoNL Nerd Font
+  size: 14
+
 # Material Darker, as in IntelliJ with the Material Theme UI plugin. The
 # terminal roles (ghostty, ptyxis) and the k9s skin (k8s-cli-tools) make their
 # palettes from these colors. nvim takes its colors from material.nvim, and
