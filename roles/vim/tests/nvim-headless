@@ -10,9 +10,11 @@
 #
 # The config is a copy (lazy.nvim can rewrite lazy-lock.json), with its own
 # state directory and no ShaDa. Plugins, Mason tools and treesitter parsers come
-# from ~/.local/share/nvim: a plugin the config adds is installed there. When
-# lazy.nvim changes the copy's lazy-lock.json, as it does for a new plugin, the
-# diff to the repo's file goes to stderr: apply it to the repo's file.
+# from ~/.local/share/nvim: a plugin the config adds is installed there. For a
+# plugin added to or removed from the config, its lazy-lock.json line goes to
+# stderr: add it to the repo's file, or remove it. The other lines show only
+# commits of plugins that are newer on disk than the lock, so they stay out.
+# gh keeps the real login (GH_CONFIG_DIR) for plugins that call GitHub.
 set -euo pipefail
 
 lua=$(realpath "${1:?usage: nvim-headless LUA_FILE [FILE...]}")
@@ -37,6 +39,7 @@ EOF
 # other directories it finds no JDKs and can prune real installs.
 export MISE_CONFIG_DIR=${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}
 export MISE_STATE_DIR=${MISE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mise}
+export GH_CONFIG_DIR=${GH_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/gh}
 
 NVIM_HEADLESS_LUA=$lua NVIM_HEADLESS_OUT=$tmp/out XDG_CONFIG_HOME=$tmp/config XDG_STATE_HOME=$tmp/state \
   timeout "${NVIM_HEADLESS_TIMEOUT:-120}" nvim --headless -i NONE "$@" -c "luafile $tmp/run.lua" >/dev/null 2>&1 || true
@@ -46,8 +49,12 @@ if [[ ! -f $tmp/out ]]; then
   exit 1
 fi
 cat "$tmp/out"
-if ! lock_diff=$(diff -u "$config/lazy-lock.json" "$tmp/config/nvim/lazy-lock.json"); then
-  echo "lazy-lock.json changed:" >&2
+lock_diff=$(jq -rn --slurpfile old "$config/lazy-lock.json" --slurpfile new "$tmp/config/nvim/lazy-lock.json" '
+  ($new[0] | to_entries[] | select(.key as $k | $old[0] | has($k) | not)
+    | "+  \"\(.key)\": { \"branch\": \"\(.value.branch)\", \"commit\": \"\(.value.commit)\" },"),
+  ($old[0] | keys[] | select(. as $k | $new[0] | has($k) | not) | "-  \"\(.)\"")')
+if [[ -n $lock_diff ]]; then
+  echo "lazy-lock.json: plugins added (+) or removed (-):" >&2
   echo "$lock_diff" >&2
 fi
 ! grep -q '^ERROR: ' "$tmp/out"
