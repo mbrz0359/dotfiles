@@ -41,7 +41,11 @@ local function close()
   require("dapui").close()
   for win, size in pairs(sizes or {}) do
     if vim.api.nvim_win_is_valid(win) then
-      vim.api.nvim_win_resize(win, size.width, size.height, {})
+      -- nvim 0.13 deprecates these for nvim_win_resize, which 0.12 doesn't have
+      ---@diagnostic disable: deprecated
+      vim.api.nvim_win_set_width(win, size.width)
+      vim.api.nvim_win_set_height(win, size.height)
+      ---@diagnostic enable: deprecated
     end
   end
   sizes = nil
