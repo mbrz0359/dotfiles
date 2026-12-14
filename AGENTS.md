@@ -43,6 +43,7 @@ The `vim` role copies `roles/vim/files/nvim` to `~/.config/nvim` on each run: ch
 - To read or change an encrypted file: `ansible-vault decrypt --output <scratch file> <file>`. To change it, edit that copy and `ansible-vault encrypt --output <file> <scratch file>`. Delete the scratch file after.
 - Files for `work` hosts (Claude rules, skills) give an agent there only what it needs: not this repository's name or how I apply the playbook.
 - Network exposure is private too: which services the tunnel or the internet can reach, and how. Comments and commit messages give reasons in generic terms ("the image gets security rebuilds").
+- How I work at my job is private too: team habits, PR statistics, review practices. What I tell you about them is context for you. Comments, docs and commit messages give the generic reason ("an author can force-push").
 - Never print decrypted values. Don't run `--diff` over tasks that template secrets (docker `env`/`command`, `/etc/unit-status.env`). Verify with `length` or `hash('sha256')` instead.
 - To encrypt a value I give you, pipe it into `ansible-vault encrypt_string --stdin-name <var>` without echoing it. When I encrypt one myself, suggest `wl-paste -n | ansible-vault encrypt_string --stdin-name <var>` and check the result has no trailing newline.
 
