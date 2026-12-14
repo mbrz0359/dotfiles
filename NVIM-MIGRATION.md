@@ -23,7 +23,20 @@ These extras were tried or considered and are not wanted:
 
 ## PR review
 
-Diffview is the one diff UI: PRs, AI changes and history. `review-pr` (zsh) opens a PR in it, and `lua/review.lua` adds comments to the pending GitHub review, the open threads and the `<leader>r` keys. Open items:
+Diffview is the one diff UI: PRs, AI changes and history. `review-pr` (zsh) opens a PR in it, and `lua/review.lua` adds comments to the pending GitHub review, the open threads and the `<leader>r` keys.
+
+Check a change to the review workflow against these requirements:
+
+- One tool per job: one diff UI for PRs, uncommitted AI changes and git history, with the same keys and look. No second tool for a job that one already does (octo.nvim and lazygit were turned down for this).
+- Comment on a PR from the diff, as a pending GitHub review.
+- Switch fast between the diff and the real file with the LSP.
+- Side by side, with little noise, as in delta.
+- Both the whole PR and commit by commit, one key apart.
+- Show only the changes since the last review, also after a rebase or force-push.
+- Open a review without a checkout, and with one in a worktree when the LSP is needed.
+- Go from the git log (`Space g l`) to Diffview, also for a range of commits.
+
+Open items:
 
 - Test a full review on a real PR: comment, reply and submit in the Snacks PR buffer.
 - Save `refs/reviewed/pr-<n>` when a review is submitted, not each time `review-pr` opens the PR.
