@@ -2,6 +2,7 @@
 cli_tools_packages:
   - htop
   - moreutils # for vidir
+  - util-linux-script # script: runs a command in a pseudo-terminal
 
 # Extra packages for a group, set in group_vars/<group>.yml
 cli_tools_group_packages: []
