@@ -16,8 +16,12 @@ vim.opt.shell = "zsh"
 -- Copy to the system clipboard only with Y (see keymaps.lua), as in IdeaVim
 vim.opt.clipboard = ""
 
--- LazyVim formats on save, and prettier also takes YAML and Markdown: use it
--- only in projects that have a prettier config, not on Ansible files
+-- Don't format on save. Format with <leader>cf, or turn it back on with
+-- <leader>uf (this buffer) or <leader>uF (all buffers).
+vim.g.autoformat = false
+
+-- prettier also takes YAML and Markdown: use it only in projects that have a
+-- prettier config, not on Ansible files
 vim.g.lazyvim_prettier_needs_config = true
 
 -- zg adds a word to this host's list, which the playbook leaves alone. 2zg
