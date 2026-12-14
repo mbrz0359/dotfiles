@@ -25,6 +25,12 @@ return {
             -- LazyVim turns off 'wrap' globally, and diff mode turns it off too
             vim.opt_local.wrap = true
             vim.opt_local.linebreak = true
+            -- Less noise, as in delta: blank filler rows, not ╱, the real
+            -- line numbers of each side, and no cursor line across the diff
+            -- colors (only its number shows it)
+            vim.opt_local.fillchars:append("diff: ")
+            vim.opt_local.relativenumber = false
+            vim.opt_local.cursorlineopt = "number"
             -- Red in the old pane and green in the new pane, as in delta. Vim
             -- colors a line that only one side has with DiffAdd, also in the
             -- old pane, where the line was removed. The filler rows facing it
