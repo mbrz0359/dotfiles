@@ -41,8 +41,7 @@ local function close()
   require("dapui").close()
   for win, size in pairs(sizes or {}) do
     if vim.api.nvim_win_is_valid(win) then
-      vim.api.nvim_win_set_width(win, size.width)
-      vim.api.nvim_win_set_height(win, size.height)
+      vim.api.nvim_win_resize(win, size.width, size.height, {})
     end
   end
   sizes = nil
