@@ -1,15 +1,41 @@
--- Open a commit from a git log picker in Diffview. In the file and line logs,
--- show only that file, also under its old names.
+-- Open a commit from a git log picker in Diffview. With commits selected
+-- (Tab), open the range from the oldest to the newest, both included. One
+-- selected commit and the one under the cursor make the two ends. In the file
+-- and line logs, show only that file, also under its old names.
 local function diffview_commit(picker, item)
+  local selected = vim.tbl_filter(function(it)
+    return it.commit ~= nil
+  end, picker:selected())
   picker:close()
   if not (item and item.commit) then
     return
   end
-  local args = { "-C" .. vim.fn.fnameescape(item.cwd), item.commit .. "^!" }
+  if #selected == 1 and selected[1].commit ~= item.commit then
+    table.insert(selected, item)
+  elseif #selected < 2 then
+    selected = { item }
+  end
+  -- The log lists the newest commit first
+  table.sort(selected, function(a, b)
+    return a.idx < b.idx
+  end)
+  local newest, oldest = selected[1], selected[#selected]
+  -- The root commit has no parent: start from the empty tree
+  local parent = vim.fn.system({ "git", "-C", item.cwd, "rev-parse", "-q", "--verify", oldest.commit .. "^" })
+  local from = vim.v.shell_error == 0 and vim.trim(parent)
+    or vim.trim(vim.fn.system({ "git", "-C", item.cwd, "hash-object", "-t", "tree", "/dev/null" }))
+  local range = ("%s..%s"):format(from, newest.commit)
+  local args = { "-C" .. vim.fn.fnameescape(item.cwd), range }
   if item.file then
     table.insert(args, "--")
-    for _, file in ipairs(item.files or { item.file }) do
-      table.insert(args, vim.fn.fnameescape(file))
+    local files = {} ---@type table<string, boolean>
+    for _, it in ipairs(selected) do
+      for _, file in ipairs(it.files or { it.file }) do
+        if not files[file] then
+          files[file] = true
+          table.insert(args, vim.fn.fnameescape(file))
+        end
+      end
     end
   end
   vim.cmd("DiffviewOpen " .. table.concat(args, " "))
@@ -141,8 +167,12 @@ return {
           git_branches = { all = true, confirm = "git_switch" },
           -- Space f p lists all projects in these folders, not only recent
           -- ones: ~/Workspace on my own hosts, IntelliJ's default folder on the
-          -- work host. fd skips the folder that a host does not have.
-          projects = { dev = { "~/Workspace", "~/IdeaProjects" } },
+          -- work host. fd skips the folder that a host does not have. zsh sets
+          -- PROJECT_ROOTS (projects.zsh), which review-pr also reads.
+          projects = {
+            dev = vim.env.PROJECT_ROOTS and vim.split(vim.env.PROJECT_ROOTS, ":", { trimempty = true })
+              or { "~/Workspace", "~/IdeaProjects" },
+          },
         },
       },
     },

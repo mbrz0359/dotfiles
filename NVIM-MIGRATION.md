@@ -18,8 +18,17 @@ These extras were tried or considered and are not wanted:
 - `editor.outline`, `editor.aerial` (Structure view): tried, not liked.
 - `editor.harpoon2`: the buffer picker and recent files cover it.
 - `coding.neogen`: Claude writes most doc comments.
-- `util.octo`: the Snacks GitHub pickers already review PRs, the extra takes their `Space g p/P` keys, and new review features go into the work review UI.
+- `util.octo`: Diffview is the one diff UI, and octo shows only GitHub PRs, not uncommitted changes or history.
 - `util.project`: `Space f p` already opens the Snacks projects picker.
+
+## PR review
+
+Diffview is the one diff UI: PRs, AI changes and history. `review-pr` (zsh) opens a PR in it, and `lua/review.lua` adds comments to the pending GitHub review, the open threads and the `<leader>r` keys. Open items:
+
+- Test a full review on a real PR: comment, reply and submit in the Snacks PR buffer.
+- Save `refs/reviewed/pr-<n>` when a review is submitted, not each time `review-pr` opens the PR.
+- Commit without lazygit, which is too much for only commits. Then remove the `lazygit` role and `Space g g`.
+- Profile the scrolling lag in Java files of large multi-module projects: jdtls on and off, then semantic tokens, inlay hints, code lens, satellite and treesitter.
 
 ## zellij keys
 
