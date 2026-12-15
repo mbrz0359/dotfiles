@@ -92,6 +92,32 @@ local function git_switch(picker, item)
   end, { cwd = item.cwd })
 end
 
+-- Tag the commit under the cursor. The name starts as the newest tag, to edit
+-- its version. tag.gpgsign (git role) makes the tag signed and annotated, so
+-- it needs a message, and git push sends it (push.followTags).
+local function git_tag(picker, item)
+  if not (item and item.commit) then
+    return
+  end
+  picker:close()
+  local describe = { "git", "describe", "--tags", "--abbrev=0", item.commit }
+  local last = vim.system(describe, { cwd = item.cwd, text = true }):wait()
+  vim.ui.input({ prompt = "Tag name: ", default = vim.trim(last.stdout or "") }, function(name)
+    name = name and vim.trim(name)
+    if not name or name == "" then
+      return
+    end
+    vim.ui.input({ prompt = "Tag message: ", default = name }, function(message)
+      if not message or message == "" then
+        return
+      end
+      Snacks.picker.util.cmd({ "git", "tag", "--message", message, name, item.commit }, function()
+        Snacks.notify(("Tagged %s as %s"):format(item.commit:sub(1, 7), name), { title = "Git" })
+      end, { cwd = item.cwd })
+    end)
+  end)
+end
+
 -- Pick a branch, like Git Branches in IntelliJ. The list shows at once and
 -- reloads when git fetch is done, to add branches new on the remote.
 local function git_branches()
@@ -132,6 +158,7 @@ return {
           explorer_copy_path = explorer_copy_to_clipboard(false),
           explorer_open_chain = explorer_open_chain,
           git_switch = git_switch,
+          git_tag = git_tag,
         },
         -- In the result list, such as the explorer, Alt+h moves to the split or
         -- zellij pane on the left (config/keymaps.lua). It does not hide dotfiles.
@@ -160,7 +187,14 @@ return {
           },
           -- Enter opens the commit in Diffview, not git checkout. In the file
           -- log, git checkout would overwrite the file with the old version.
-          git_log = { confirm = "diffview_commit" },
+          -- Alt+t tags the commit.
+          git_log = {
+            confirm = "diffview_commit",
+            win = {
+              input = { keys = { ["<a-t>"] = { "git_tag", mode = { "n", "i" } } } },
+              list = { keys = { ["<a-t>"] = "git_tag" } },
+            },
+          },
           git_log_file = { confirm = "diffview_commit" },
           git_log_line = { confirm = "diffview_commit" },
           -- Remote branches too, as the branches of a PR from GitHub

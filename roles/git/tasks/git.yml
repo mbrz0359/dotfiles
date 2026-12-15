@@ -15,3 +15,6 @@
     - { name: delta.navigate, value: "true" }
     - { name: delta.side-by-side, value: "true" }
     - { name: merge.conflictStyle, value: zdiff3 }
+    # git push also sends the annotated tags of the commits it pushes.
+    # tag.gpgsign (signing.yml) makes each tag annotated.
+    - { name: push.followTags, value: "true" }

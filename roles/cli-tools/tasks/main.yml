@@ -1,4 +1,13 @@
 ---
+# Diffview (commit.lua) replaced lazygit
+- name: Remove lazygit
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ mise_conf_dir }}/lazygit.toml"
+    - "{{ ansible_facts['user_dir'] }}/.config/lazygit"
+
 - name: Install cli tools
   ansible.builtin.package:
     name: "{{ cli_tools_packages + cli_tools_group_packages }}"

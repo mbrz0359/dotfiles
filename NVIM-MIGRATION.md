@@ -40,7 +40,6 @@ Open items:
 
 - Test a full review on a real PR: comment, reply and submit in the Snacks PR buffer.
 - Save `refs/reviewed/pr-<n>` when a review is submitted, not each time `review-pr` opens the PR.
-- Commit without lazygit, which is too much for only commits. Then remove the `lazygit` role and `Space g g`.
 - Profile the scrolling lag in Java files of large multi-module projects: jdtls on and off, then semantic tokens, inlay hints, code lens, satellite and treesitter.
 
 ## zellij keys
