@@ -7,9 +7,10 @@ vim.keymap.set("n", "S", 'diw"0P', { desc = "Replace Word with Yank" })
 vim.keymap.set({ "n", "x" }, "Y", '"+y', { desc = "Yank to Clipboard" })
 
 -- Go to the last tab and back, e.g. between Diffview and Claude. It works in a
--- terminal too, where gt and <Esc> go to the program. Alt is on the left
--- pinky, so the key is under the right index finger.
-vim.keymap.set({ "n", "i", "x", "t" }, "<A-u>", function()
+-- terminal too, where gt and <Esc> go to the program. Ctrl-; is next to the
+-- Ctrl-h/j/k/l window keys. The terminal must send it with the kitty keyboard
+-- protocol, as Ghostty does.
+vim.keymap.set({ "n", "i", "x", "t" }, "<C-;>", function()
   if vim.fn.tabpagenr("#") > 0 then
     vim.cmd("tabnext #")
   end
