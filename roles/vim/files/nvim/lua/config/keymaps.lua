@@ -33,8 +33,8 @@ local function copy_file(modifier, what)
     Snacks.notify("Copied " .. what .. ": " .. value)
   end
 end
-vim.keymap.set("n", "<leader>fy", copy_file(":p", "path"), { desc = "Copy File Path" })
-vim.keymap.set("n", "<leader>fY", copy_file(":t", "name"), { desc = "Copy File Name" })
+vim.keymap.set("n", "<leader>fy", copy_file(":t", "name"), { desc = "Copy File Name" })
+vim.keymap.set("n", "<leader>fY", copy_file(":p", "path"), { desc = "Copy File Path" })
 
 vim.keymap.set("n", "<leader>cv", function()
   require("config.vault").show_value()

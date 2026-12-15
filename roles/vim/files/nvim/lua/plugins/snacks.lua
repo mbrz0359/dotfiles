@@ -175,8 +175,8 @@ return {
                   ["l"] = "explorer_open_chain",
                   -- Y yanks to the clipboard, as everywhere (config/keymaps.lua)
                   ["Y"] = "explorer_copy_path",
-                  ["<leader>fy"] = "explorer_copy_path",
-                  ["<leader>fY"] = "explorer_copy_name",
+                  ["<leader>fy"] = "explorer_copy_name",
+                  ["<leader>fY"] = "explorer_copy_path",
                 },
               },
             },
