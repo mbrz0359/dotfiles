@@ -43,6 +43,12 @@ local function highlights(c)
     DiffNewText = { bg = "#2B553A" },
     DiffFiller = { fg = e.line_numbers },
     DiffComment = { fg = "#A8A8A8", italic = true },
+    -- The line numbers and the rows after the last line of a deleted file,
+    -- whose window has a red Normal: they have no background of their own and
+    -- would be red too. LazyVim shows no ~ in the rows (fillchars eob).
+    DiffDeletedLineNr = { fg = e.line_numbers, bg = e.bg },
+    DiffDeletedCursorLineNr = { fg = s.comments, bg = e.bg },
+    DiffDeletedEndOfBuffer = { bg = e.bg },
     DapStoppedLine = { bg = "#264B33" },
     SnacksIndent = { fg = e.line_numbers },
     SnacksIndentScope = { fg = e.accent },

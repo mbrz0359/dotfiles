@@ -53,6 +53,24 @@ return {
               winhl.Comment = "DiffComment"
               vim.opt_local.winhighlight:append(winhl)
             end
+            -- one_sided_layout shows a deleted file as a plain file. Color it
+            -- as removed lines, or only the D in the file panel tells.
+            -- Diffview reuses this window for the next added file.
+            if ctx.layout_name == "diff1_raw" then
+              local view = require("diffview.lib").get_current_view()
+              if view and view.cur_entry and view.cur_entry.status == "D" then
+                vim.opt_local.winhighlight:append(
+                  "Normal:DiffOldLine,Comment:DiffComment,"
+                    .. "LineNr:DiffDeletedLineNr,CursorLineNr:DiffDeletedCursorLineNr,"
+                    .. "EndOfBuffer:DiffDeletedEndOfBuffer"
+                )
+              else
+                -- A list of keys removes them from a map option. The type
+                -- stubs allow only a string.
+                ---@diagnostic disable-next-line: param-type-mismatch
+                vim.opt_local.winhighlight:remove({ "Normal", "Comment", "LineNr", "CursorLineNr", "EndOfBuffer" })
+              end
+            end
           end,
         },
       }
