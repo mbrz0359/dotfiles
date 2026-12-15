@@ -59,6 +59,22 @@
   loop: "{{ group_names }}"
   when: (role_path ~ '/files/rules/' ~ item) is directory
 
+# Tells Claude which skills and rules are managed, so it changes the user's own
+# without asking. The skills are found by SKILL.md, which a skill must have.
+- name: Install the index of managed Claude files
+  ansible.builtin.template:
+    src: ansible-managed.md.j2
+    dest: "{{ ansible_facts['user_dir'] }}/.claude/rules/ansible-managed.md"
+    mode: "0644"
+  vars:
+    claude_managed_skills: >-
+      {{ query('community.general.filetree', *(group_names | map('regex_replace', '^', role_path ~ '/files/skills/')
+         | select('directory'))) | selectattr('path', 'match', '[^/]+/SKILL[.]md$') | map(attribute='path')
+         | map('dirname') | unique | sort }}
+    claude_managed_rules: >-
+      {{ (query('ansible.builtin.fileglob', *(group_names | map('regex_replace', '^', role_path ~ '/files/rules/')
+         | map('regex_replace', '$', '/*.md'))) | map('basename') | list + ['ansible-managed.md']) | unique | sort }}
+
 # Claude Code merges every file in managed-settings.d into its settings
 - name: Turn off Claude commit attribution
   ansible.builtin.copy:

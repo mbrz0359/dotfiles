@@ -1,0 +1,13 @@
+# Claude files that Ansible manages
+
+Ansible overwrites these files in `~/.claude` on each run:
+
+- `CLAUDE.md`
+{% for rule in claude_managed_rules %}
+- `rules/{{ rule }}`
+{% endfor %}
+{% for skill in claude_managed_skills %}
+- `skills/{{ skill }}/`
+{% endfor %}
+
+Do not change them here: the next run reverts the change. Change them through the playbook, as `machine.md` says. All other skills and rules in `~/.claude` belong to the user: change them without asking about Ansible first.
