@@ -14,6 +14,15 @@ for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
   end, { desc = "Go to " .. dir .. " Split or Pane" })
 end
 
+-- Go to the last tab and back, e.g. between Diffview and Claude. It works in a
+-- terminal too, where gt and <Esc> go to the program. Alt is on the left
+-- pinky, so the key is under the right index finger, next to Alt h/j/k/l.
+vim.keymap.set({ "n", "i", "x", "t" }, "<A-u>", function()
+  if vim.fn.tabpagenr("#") > 0 then
+    vim.cmd("tabnext #")
+  end
+end, { desc = "Go to Last Tab" })
+
 -- Like <leader>bd: keeps the window open
 vim.keymap.set("n", "<A-w>", function()
   Snacks.bufdelete()
