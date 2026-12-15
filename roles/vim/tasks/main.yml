@@ -1,9 +1,10 @@
 ---
-- name: Install nvim and rsync
+- name: Install nvim, rsync and wl-clipboard
   ansible.builtin.package:
     name:
       - neovim
       - rsync # copies the nvim configuration
+      - wl-clipboard # nvim's clipboard provider on Wayland
   become: true
 
 - name: Copy ideavimrc

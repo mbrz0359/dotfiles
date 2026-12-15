@@ -8,6 +8,16 @@
     - "{{ mise_conf_dir }}/lazygit.toml"
     - "{{ ansible_facts['user_dir'] }}/.config/lazygit"
 
+# Ghostty's tabs and splits replaced zellij
+- name: Remove zellij
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ mise_conf_dir }}/zellij.toml"
+    - "{{ ansible_facts['user_dir'] }}/.config/zellij"
+    - "{{ ansible_facts['user_dir'] }}/.cache/zellij"
+
 - name: Install cli tools
   ansible.builtin.package:
     name: "{{ cli_tools_packages + cli_tools_group_packages }}"

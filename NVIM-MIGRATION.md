@@ -12,7 +12,6 @@ The nvim config (`roles/vim/files/nvim`) replaces IntelliJ for code review and t
 
 These extras were tried or considered and are not wanted:
 
-- `editor.mini-move`: it uses `Alt h/j/k/l`, which move across splits and panes.
 - `editor.illuminate`: Snacks already highlights the other uses of the word under the cursor.
 - `editor.refactoring`: jdtls code actions cover Java.
 - `editor.outline`, `editor.aerial` (Structure view): tried, not liked.
@@ -41,13 +40,6 @@ Open items:
 - Test a full review on a real PR: comment, reply and submit in the Snacks PR buffer.
 - Save `refs/reviewed/pr-<n>` when a review is submitted, not each time `review-pr` opens the PR.
 - Profile the scrolling lag in Java files of large multi-module projects: jdtls on and off, then semantic tokens, inlay hints, code lens, satellite and treesitter.
-
-## zellij keys
-
-zellij keeps `Alt n`, `Alt f`, `Alt i/o`, `Alt [/]` and `Alt +/-/=` in locked mode, so Neovim never gets them.
-
-- LazyVim's `Alt j/k` line move is gone: `Alt h/j/k/l` move across Neovim splits and zellij panes. Map the line move to other keys if needed.
-- The Snacks picker toggles ignored files with `Alt i` and symlinks with `Alt f`. Map them to other keys if needed.
 
 ## Before cancelling IntelliJ Ultimate
 

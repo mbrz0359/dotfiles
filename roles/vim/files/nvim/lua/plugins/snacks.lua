@@ -160,13 +160,9 @@ return {
           git_switch = git_switch,
           git_tag = git_tag,
         },
-        -- In the result list, such as the explorer, Alt+h moves to the split or
-        -- zellij pane on the left (config/keymaps.lua). It does not hide dotfiles.
-        win = { list = { keys = { ["<a-h>"] = false } } },
         sources = {
           -- Show dotfiles such as .github. Snacks still leaves out .git. Alt+h
-          -- in the search field hides them: zellij passes it on to nvim, and the
-          -- picker's own mapping comes before the global smart-splits one.
+          -- in the picker hides them.
           files = { hidden = true },
           grep = { hidden = true },
           grep_word = { hidden = true },

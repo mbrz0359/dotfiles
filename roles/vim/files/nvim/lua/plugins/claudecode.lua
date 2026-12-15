@@ -1,6 +1,6 @@
 -- Connects Claude Code to nvim (selection, diffs, diagnostics). The extra
 -- loads it on its keys only; load it at start-up, so that its server runs and
--- Claude started in a zellij pane can connect with /ide.
+-- Claude started in a Ghostty split or tab can connect with /ide.
 -- Claude started here turns off its jdtls plugin. Its jdtls and nvim's build
 -- the same project into the same files, rebuild on each other's writes and
 -- make nvim unresponsive. Claude gets the Java diagnostics from nvim instead.

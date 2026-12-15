@@ -6,17 +6,9 @@ vim.keymap.set("n", "S", 'diw"0P', { desc = "Replace Word with Yank" })
 
 vim.keymap.set({ "n", "x" }, "Y", '"+y', { desc = "Yank to Clipboard" })
 
--- Alt h/j/k/l move across nvim splits and zellij panes (lua/plugins/smart-splits.lua).
--- They replace LazyVim's Alt j/k line move, set before this file loads.
-for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
-  vim.keymap.set({ "n", "i", "x", "t" }, "<A-" .. key .. ">", function()
-    require("smart-splits")["move_cursor_" .. dir]()
-  end, { desc = "Go to " .. dir .. " Split or Pane" })
-end
-
 -- Go to the last tab and back, e.g. between Diffview and Claude. It works in a
 -- terminal too, where gt and <Esc> go to the program. Alt is on the left
--- pinky, so the key is under the right index finger, next to Alt h/j/k/l.
+-- pinky, so the key is under the right index finger.
 vim.keymap.set({ "n", "i", "x", "t" }, "<A-u>", function()
   if vim.fn.tabpagenr("#") > 0 then
     vim.cmd("tabnext #")

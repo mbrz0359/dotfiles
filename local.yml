@@ -28,7 +28,6 @@
     - scripts
     - role: vim
       tags: vim
-    - zellij
     - zsh
 
 # The Fedora play already gathered facts for these hosts

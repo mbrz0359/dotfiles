@@ -1,8 +1,8 @@
 -- Autocmds are automatically loaded on the VeryLazy event
 -- Default autocmds that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
 
--- Claude Code sets the terminal title with OSC 0 or 2, and the terminal (Ghostty,
--- zellij) names the tab from it. In an nvim terminal, nvim keeps it in
+-- Claude Code sets the terminal title with OSC 0 or 2, and Ghostty names
+-- the tab from it. In an nvim terminal, nvim keeps it in
 -- b:term_title and does not pass it on: show the latest one in nvim's own title,
 -- also while a file buffer has the cursor. Until a terminal sets a title, nvim
 -- shows its default.

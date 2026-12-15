@@ -7,6 +7,6 @@ return {
   -- cx to exchange two text objects
   { "tommcdo/vim-exchange", event = "VeryLazy" },
 
-  -- Parsers for justfiles and the zellij config (replaces vim-just)
-  { "nvim-treesitter/nvim-treesitter", opts = { ensure_installed = { "just", "kdl" } } },
+  -- Parser for justfiles (replaces vim-just)
+  { "nvim-treesitter/nvim-treesitter", opts = { ensure_installed = { "just" } } },
 }
