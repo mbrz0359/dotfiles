@@ -7,7 +7,8 @@ return {
     version = "^3.0.0",
     dependencies = { "smart-splits-nvim/backend-zellij-lua" },
     opts = {
-      mux = { backend = "smart-splits-backend-zellij-lua" },
+      -- Outside zellij, use plain nvim window movement without a warning.
+      mux = { backend = "smart-splits-backend-zellij-lua", warn_if_unusable = false },
       -- At the last split, run zellij move-focus(-or-tab), like zellij's own
       -- Alt h/j/k/l. The default, wrap, jumps to the split or pane on the
       -- other side.
