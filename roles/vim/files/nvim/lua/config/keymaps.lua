@@ -16,21 +16,12 @@ vim.keymap.set({ "n", "i", "x", "t" }, "<C-;>", function()
   end
 end, { desc = "Go to Last Tab" })
 
--- Copy Path and the file name, as in IntelliJ. The explorer has the same keys
--- for the item under the cursor (lua/plugins/snacks.lua).
-local function copy_file(modifier, what)
-  return function()
-    local value = vim.fn.expand("%" .. modifier)
-    if value == "" then
-      Snacks.notify.warn("The buffer has no file")
-      return
-    end
-    vim.fn.setreg("+", value)
-    Snacks.notify("Copied " .. what .. ": " .. value)
-  end
+-- Copy the file name or path, as the explorer does for its item (clipboard.lua)
+for lhs, name_only in pairs({ ["<leader>fy"] = true, ["<leader>fY"] = false }) do
+  vim.keymap.set("n", lhs, function()
+    require("clipboard").copy_path(vim.fn.expand("%:p"), name_only)
+  end, { desc = name_only and "Copy File Name" or "Copy File Path" })
 end
-vim.keymap.set("n", "<leader>fy", copy_file(":t", "name"), { desc = "Copy File Name" })
-vim.keymap.set("n", "<leader>fY", copy_file(":p", "path"), { desc = "Copy File Path" })
 
 vim.keymap.set("n", "<leader>cv", function()
   require("config.vault").show_value()

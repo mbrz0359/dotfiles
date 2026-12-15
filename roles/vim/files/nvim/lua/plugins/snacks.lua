@@ -63,17 +63,10 @@ local function explorer_open_chain(picker, item, action)
   actions.update(picker, { refresh = true })
 end
 
--- Copy the full path or the name of the explorer item under the cursor to the
--- clipboard, like Space f y and Space f Y in a buffer (config/keymaps.lua).
+-- Copy the full path or the name of the explorer item under the cursor
 local function explorer_copy_to_clipboard(name_only)
   return function(_, item)
-    local path = Snacks.picker.util.path(item)
-    if not path then
-      return
-    end
-    local value = name_only and vim.fs.basename(path) or path
-    vim.fn.setreg("+", value)
-    Snacks.notify("Copied " .. (name_only and "name" or "path") .. ": " .. value)
+    require("clipboard").copy_path(item and Snacks.picker.util.path(item), name_only)
   end
 end
 
