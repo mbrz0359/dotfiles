@@ -19,6 +19,7 @@ plugins=(
     git
     gh
     helm
+    k9s
     kind
     kube-ps1
     minikube
