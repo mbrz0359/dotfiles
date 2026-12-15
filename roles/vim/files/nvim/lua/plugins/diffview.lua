@@ -1,7 +1,7 @@
 -- Review changes, branches and PRs: :DiffviewOpen main...HEAD
 -- Maintained fork of sindrets/diffview.nvim, with the same commands.
 -- review.lua adds GitHub PR review: comments, threads and <leader>r keys.
--- commit.lua adds cc (commit) and ca (amend) to the file panel.
+-- The file panel gets cc (commit) and ca (amend), with fugitive.lua.
 return {
   {
     "dlyongemallo/diffview-plus.nvim",
@@ -13,10 +13,10 @@ return {
     opts = function()
       local review = require("review")
       local keymaps = review.keymaps()
-      local commit = require("commit")
       vim.list_extend(keymaps.file_panel, {
-        { "n", "cc", commit.commit, { desc = "Commit the staged changes" } },
-        { "n", "ca", commit.amend, { desc = "Amend the last commit" } },
+        -- botright: the message gets the full width, not a split of the narrow panel
+        { "n", "cc", "<cmd>botright Git commit<cr>", { desc = "Commit the staged changes" } },
+        { "n", "ca", "<cmd>botright Git commit --amend<cr>", { desc = "Amend the last commit" } },
       })
       return {
         keymaps = keymaps,

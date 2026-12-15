@@ -1,5 +1,5 @@
 ---
-# Diffview (commit.lua) replaced lazygit
+# Diffview and fugitive replaced lazygit
 - name: Remove lazygit
   ansible.builtin.file:
     path: "{{ item }}"
