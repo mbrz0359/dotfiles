@@ -17,6 +17,12 @@
     dest: "{{ ansible_facts['user_dir'] }}/.zshrc"
     mode: "0644"
 
+# The extract plugin replaced it
+- name: Remove rpm-extract
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.config/zsh/rpm-extract.zsh"
+    state: absent
+
 # zsh/<group>/ and zsh/<host>/ apply to that group or host
 - name: Copy custom config
   ansible.builtin.copy:

@@ -12,6 +12,7 @@ plugins=(
     copyfile
     docker
     encode64
+    extract
     git
     gh
     helm
