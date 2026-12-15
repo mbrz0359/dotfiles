@@ -7,6 +7,7 @@ gnome_preferences:
   - { key: /org/gnome/desktop/sound/event-sounds, value: "false" }
   - { key: /org/gnome/desktop/calendar/week-start-day, value: "'monday'" }
   - { key: /org/gnome/settings-daemon/plugins/housekeeping/donation-reminder-enabled, value: "false" }
+  - { key: /org/gnome/shell/extensions/just-perfection/search, value: "false" }
 
 # Extra preferences for a group, set in group_vars/<group>.yml
 gnome_group_preferences: []
