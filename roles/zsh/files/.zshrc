@@ -15,6 +15,7 @@ plugins=(
     encode64
     extract
     fancy-ctrl-z
+    fluxcd
     git
     gh
     helm
