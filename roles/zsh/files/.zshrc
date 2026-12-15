@@ -13,6 +13,7 @@ plugins=(
     docker
     encode64
     extract
+    fancy-ctrl-z
     git
     gh
     helm
