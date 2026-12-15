@@ -16,11 +16,6 @@ vim.keymap.set({ "n", "i", "x", "t" }, "<C-;>", function()
   end
 end, { desc = "Go to Last Tab" })
 
--- Like <leader>bd: keeps the window open
-vim.keymap.set("n", "<A-w>", function()
-  Snacks.bufdelete()
-end, { desc = "Delete Buffer" })
-
 -- Copy Path and the file name, as in IntelliJ. The explorer has the same keys
 -- for the item under the cursor (lua/plugins/snacks.lua).
 local function copy_file(modifier, what)
