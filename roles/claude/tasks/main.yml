@@ -95,20 +95,29 @@
 # guard is vault-encrypted: copy decrypts it, and diff would show its content.
 - name: Install the Claude hooks
   ansible.builtin.copy:
-    src: "hooks/{{ item }}.sh"
+    src: hooks/
     dest: /usr/local/libexec/claude-code/
     mode: "0755"
   become: true
   diff: false
-  loop: "{{ claude_hooks }}"
 
 - name: Turn on the Claude hooks
   ansible.builtin.copy:
-    src: "managed-settings.d/{{ item }}.json"
+    src: managed-settings.d/hooks.json
     dest: /etc/claude-code/managed-settings.d/
     mode: "0644"
   become: true
-  loop: "{{ claude_hooks }}"
+
+# Remove after all hosts have applied it: hooks.json replaced these
+- name: Remove the old Claude hook settings
+  ansible.builtin.file:
+    path: "/etc/claude-code/managed-settings.d/{{ item }}.json"
+    state: absent
+  become: true
+  loop:
+    - check-denied-words
+    - guard-history-rewrite
+    - show-commit
 
 # managed-settings.d/<group>.json applies to the hosts in that group
 - name: Install Claude group settings
