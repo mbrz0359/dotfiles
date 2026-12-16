@@ -21,6 +21,7 @@ local function highlights(c)
     Search = { fg = "#212C32", bg = "#F8E71C" },
     IncSearch = { fg = "#212121", bg = e.accent },
     CurSearch = { link = "IncSearch" },
+    YankHighlight = { bg = "#32593D" }, -- IdeaVim highlightedyank (Darcula search result)
     MatchParen = { bg = e.selection, bold = true, underline = true, sp = e.cursor },
     Folded = { fg = "#F3F349", bg = e.bg_alt },
     Whitespace = { fg = s.comments },

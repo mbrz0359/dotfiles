@@ -17,3 +17,19 @@ vim.api.nvim_create_autocmd("TermRequest", {
     end
   end,
 })
+
+-- Highlight yanked text as IdeaVim's highlightedyank does: in its green (see
+-- YankHighlight in colorscheme.lua) and for 300 ms. Replaces LazyVim's
+-- autocmd, which uses IncSearch for 150 ms.
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = vim.api.nvim_create_augroup("lazyvim_highlight_yank", { clear = true }),
+  callback = function()
+    local opts = { higroup = "YankHighlight", timeout = 300 }
+    if vim.fn.has("nvim-0.13") == 1 then
+      vim.hl.hl_op(opts)
+    else
+      ---@diagnostic disable-next-line: deprecated
+      vim.hl.on_yank(opts)
+    end
+  end,
+})
