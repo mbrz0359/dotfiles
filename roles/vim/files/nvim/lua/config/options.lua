@@ -4,6 +4,10 @@
 
 vim.opt.scrolloff = 5
 
+-- While typing a search, highlight only the current match, and clear it on
+-- Enter, as in IdeaVim
+vim.opt.hlsearch = false
+
 -- In a changed line, highlight the changed words, as delta does, not single
 -- characters
 vim.opt.diffopt:remove("inline:char")
