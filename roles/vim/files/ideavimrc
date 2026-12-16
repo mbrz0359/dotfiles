@@ -71,8 +71,8 @@ map gt <Action>(GotoTest)
 map gr <Action>(ActivateRunToolWindow)
 map tk :tabn<CR>
 map tj :tabp<CR>
-map [[ <Action>(MethodUp)
-map ]] <Action>(MethodDown)
+map [f <Action>(MethodUp)
+map ]f <Action>(MethodDown)
 map <C-s> <Action>(SaveAll)
 map <C-w> <Action>(CloseContent)
 map <C-I> <Action>(Forward)
