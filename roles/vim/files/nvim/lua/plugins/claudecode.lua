@@ -1,6 +1,7 @@
 -- Connects Claude Code to nvim (selection, diffs, diagnostics). The extra
 -- loads it on its keys only; load it at start-up, so that its server runs and
--- Claude started in a Ghostty split or tab can connect with /ide.
+-- Claude started in a Ghostty split or tab can connect with /ide. Claude
+-- gets no selected text from a decrypted vault file.
 
 -- The file and lines of the selection (in normal mode, the cursor line), and
 -- leaves visual mode. A Diffview pane that shows the index or a commit has a
@@ -65,6 +66,23 @@ return {
   {
     "coder/claudecode.nvim",
     event = "VeryLazy",
+    config = function(_, opts)
+      require("claudecode").setup(opts)
+      -- Selection tracking sends the selected text to Claude. Send only the
+      -- file and lines from a decrypted vault buffer.
+      local selection = require("claudecode.selection")
+      local vault = require("config.vault")
+      for _, name in ipairs({ "get_visual_selection", "get_visual_selection_from_marks", "get_range_selection" }) do
+        local get_selection = selection[name]
+        selection[name] = function(...)
+          local result = get_selection(...)
+          if result and vault.is_plaintext(0) then
+            result.text = ""
+          end
+          return result
+        end
+      end
+    end,
     keys = {
       { "<leader>ap", prompt_lines, mode = { "n", "x" }, desc = "Prompt about Lines" },
       { "<leader>as", send_lines, mode = "v", desc = "Send to Claude" },
