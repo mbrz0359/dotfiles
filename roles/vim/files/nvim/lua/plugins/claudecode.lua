@@ -1,10 +1,6 @@
 -- Connects Claude Code to nvim (selection, diffs, diagnostics). The extra
 -- loads it on its keys only; load it at start-up, so that its server runs and
 -- Claude started in a Ghostty split or tab can connect with /ide.
--- Claude started here turns off its jdtls plugin. Its jdtls and nvim's build
--- the same project into the same files, rebuild on each other's writes and
--- make nvim unresponsive. Claude gets the Java diagnostics from nvim instead.
-local settings = vim.json.encode({ enabledPlugins = { ["jdtls-lsp@claude-plugins-official"] = false } })
 
 -- The file and lines of the selection (in normal mode, the cursor line), and
 -- leaves visual mode. A Diffview pane that shows the index or a commit has a
@@ -69,9 +65,6 @@ return {
   {
     "coder/claudecode.nvim",
     event = "VeryLazy",
-    opts = {
-      terminal_cmd = "claude --settings " .. vim.fn.shellescape(settings),
-    },
     keys = {
       { "<leader>ap", prompt_lines, mode = { "n", "x" }, desc = "Prompt about Lines" },
       { "<leader>as", send_lines, mode = "v", desc = "Send to Claude" },

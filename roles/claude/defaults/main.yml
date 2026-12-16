@@ -1,6 +1,5 @@
 ---
 claude_plugins:
-  - jdtls-lsp@claude-plugins-official
   - kotlin-lsp@claude-plugins-official
   - lua-lsp@claude-plugins-official
   - mattpocock-skills@claude-plugins-official

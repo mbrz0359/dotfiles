@@ -33,6 +33,13 @@
   when: item not in (claude_plugin_list.stdout | from_json | map(attribute='id'))
   changed_when: true
 
+# Remove after all hosts have applied it. Claude started in nvim gets the Java
+# diagnostics from nvim's jdtls, so the plugin was always turned off there.
+- name: Uninstall the Claude jdtls plugin
+  ansible.builtin.command: mise exec -- claude plugin uninstall jdtls-lsp@claude-plugins-official --scope user
+  when: "'jdtls-lsp@claude-plugins-official' in (claude_plugin_list.stdout | from_json | map(attribute='id'))"
+  changed_when: true
+
 - name: Install Claude user instructions
   ansible.builtin.copy:
     src: CLAUDE.md
