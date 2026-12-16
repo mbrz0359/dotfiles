@@ -127,11 +127,65 @@ local function git_branches()
   end)
 end
 
+-- Compare the current file with a branch or tag, like Compare with Branch or
+-- Tag in IntelliJ. The preview shows the diff, Enter opens it in Diffview. In a
+-- buffer without a file, such as the dashboard, compare the whole work tree.
+local function git_compare_ref()
+  local cwd = LazyVim.root.git()
+  local name = vim.api.nvim_buf_get_name(0)
+  local file = vim.bo.buftype == "" and name ~= "" and vim.fs.relpath(cwd, name) or nil
+  local refs = vim.fn.systemlist({
+    "git",
+    "-C",
+    cwd,
+    "for-each-ref",
+    "--sort=-creatordate",
+    "--format=%(refname)\t%(refname:short)\t%(creatordate:relative)",
+    "refs/heads",
+    "refs/remotes",
+    "refs/tags",
+  })
+  local kinds = { heads = "branch", remotes = "remote", tags = "tag" }
+  local items = {}
+  for _, line in ipairs(refs) do
+    local ref, short, date = unpack(vim.split(line, "\t"))
+    -- origin/HEAD only points to the default branch, which is in the list
+    if not ref:match("^refs/remotes/.*/HEAD$") then
+      table.insert(items, { text = short, ref = ref, kind = kinds[ref:match("^refs/(%w+)/")], date = date })
+    end
+  end
+  Snacks.picker.pick({
+    title = "Compare " .. (file or "work tree") .. " with",
+    items = items,
+    format = function(item)
+      return {
+        { ("%-7s"):format(item.kind), "SnacksPickerComment" },
+        { item.text, item.kind == "tag" and "SnacksPickerGitBranch" or "SnacksPickerGitBranchCurrent" },
+        { " " .. item.date, "SnacksPickerGitDate" },
+      }
+    end,
+    preview = function(ctx)
+      local cmd = { "git", "-C", cwd, "--no-pager", "diff", ctx.item.ref }
+      vim.list_extend(cmd, file and { "--", file } or { "--stat" })
+      Snacks.picker.preview.cmd(cmd, ctx, { ft = "diff" })
+    end,
+    confirm = function(picker, item)
+      picker:close()
+      if item then
+        local args = { "-C" .. vim.fn.fnameescape(cwd), vim.fn.fnameescape(item.ref) }
+        vim.list_extend(args, file and { "--", vim.fn.fnameescape(file) } or {})
+        vim.cmd("DiffviewOpen " .. table.concat(args, " "))
+      end
+    end,
+  })
+end
+
 return {
   {
     "folke/snacks.nvim",
     keys = {
       { "<leader>gc", git_branches, desc = "Git Branches" },
+      { "<leader>gC", git_compare_ref, desc = "Git Compare with Branch or Tag" },
       -- No GitHub issue pickers: I don't use GitHub issues
       { "<leader>gi", false },
       { "<leader>gI", false },
