@@ -1,2 +1,6 @@
 ---
 git_signing_key: "{{ ansible_facts['user_dir'] }}/.ssh/id_ed25519_signing.pub"
+git_credential_urls:
+  - https://github.com
+  - https://gist.github.com
+git_credential_helper: "!{{ ansible_facts['user_dir'] }}/.local/share/mise/shims/gh auth git-credential"

@@ -2,6 +2,9 @@
 - name: Git config
   ansible.builtin.import_tasks: git.yml
 
+- name: Git credential helpers
+  ansible.builtin.import_tasks: credentials.yml
+
 - name: Git allowed signers
   ansible.builtin.include_tasks: allowed-signers.yml
   when: "'work' not in group_names"
