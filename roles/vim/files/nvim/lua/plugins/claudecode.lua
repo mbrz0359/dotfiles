@@ -1,4 +1,5 @@
--- Connects Claude Code to nvim (selection, diffs, diagnostics). The extra
+-- Connects Claude Code to nvim (selection, diffs, diagnostics). The review
+-- (review/local.lua) sends its comments to this Claude terminal. The extra
 -- loads it on its keys only; load it at start-up, so that its server runs and
 -- Claude started in a Ghostty split or tab can connect with /ide. Claude
 -- gets no selected text from a decrypted vault file.
@@ -31,18 +32,6 @@ end
 
 local function not_a_file()
   Snacks.notify.warn("Not a file: use the new side of the diff")
-end
-
--- The extra's <leader>as, which sends the file and lines, also in Diffview
-local function send_lines()
-  if not vim.api.nvim_buf_get_name(0):match("^diffview://") then
-    return vim.cmd("ClaudeCodeSend")
-  end
-  local path, first, last = selected_lines()
-  if not path then
-    return not_a_file()
-  end
-  require("claudecode").send_at_mention(path, first - 1, last - 1, "ClaudeCodeSend")
 end
 
 -- Asks for a prompt and sends it to Claude with the file and lines. It writes
@@ -85,7 +74,8 @@ return {
     end,
     keys = {
       { "<leader>ap", prompt_lines, mode = { "n", "x" }, desc = "Prompt about Lines" },
-      { "<leader>as", send_lines, mode = "v", desc = "Send to Claude" },
+      -- The review (<leader>rc, then <leader>rp) sends comments on lines
+      { "<leader>as", false, mode = "v" },
       -- The extra adds this for other file explorers, not LazyVim's default
       {
         "<leader>as",

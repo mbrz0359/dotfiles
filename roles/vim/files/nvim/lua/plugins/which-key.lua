@@ -9,6 +9,7 @@
 return {
   {
     "folke/which-key.nvim",
+    opts = { spec = { { "<leader>r", group = "review" } } },
     init = function()
       local timeout = vim.o.timeout
       vim.o.timeout = false

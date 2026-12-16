@@ -26,3 +26,6 @@ end
 vim.keymap.set("n", "<leader>cv", function()
   require("config.vault").show_value()
 end, { desc = "Show Vault Value" })
+
+-- The <leader>r review keys, for GitHub PRs and agent changes (review/)
+require("review").setup()

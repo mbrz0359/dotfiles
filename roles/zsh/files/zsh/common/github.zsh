@@ -86,7 +86,7 @@ function checkout-pr {
 }
 
 # Review a GitHub PR in nvim, in Diffview: the whole PR as one diff, from the
-# merge base to the head. review.lua (nvim) adds comments, threads and the
+# merge base to the head. review/github.lua (nvim) adds comments, threads and the
 # <leader>r keys; it gets the PR in $REVIEW_PR. Without --checkout, the diff
 # shows git objects and the working tree stays as it is. --checkout checks
 # out the PR in a worktree, <projects root>/.reviews/<owner>-<repo>-pr-<n>, on
@@ -123,7 +123,7 @@ function review-pr {
   head=$(git rev-parse FETCH_HEAD) || return
   local merge_base
   merge_base=$(git merge-base $remote/$base $head) || return
-  # review.lua reads the PR from REVIEW_PR. worktree is true only when the
+  # review/github.lua reads the PR from REVIEW_PR. worktree is true only when the
   # working tree is the PR's checkout.
   local -x REVIEW_PR
   local json='{repo: ($url | ltrimstr("https://github.com/") | split("/")[:2] | join("/")),

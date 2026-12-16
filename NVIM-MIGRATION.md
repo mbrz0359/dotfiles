@@ -22,11 +22,12 @@ These extras were tried or considered and are not wanted:
 
 ## PR review
 
-Diffview is the one diff UI: PRs, AI changes and history. `review-pr` (zsh) opens a PR in it, and `lua/review.lua` adds comments to the pending GitHub review, the open threads and the `<leader>r` keys.
+Diffview is the one diff UI: PRs, AI changes and history. `review-pr` (zsh) opens a PR in it. `lua/review/` adds the `<leader>r` keys: in a PR, comments go to the pending GitHub review (`github.lua`); in all other diffs and files, they stay local until `<leader>rp` sends them to the Claude terminal as one prompt (`local.lua`).
 
 Check a change to the review workflow against these requirements:
 
 - One tool per job: one diff UI for PRs, uncommitted AI changes and git history, with the same keys and look. No second tool for a job that one already does (octo.nvim and lazygit were turned down for this).
+- One review flow, whoever made the change: add, edit and delete pending comments, then send them all at once. An agent's change needs no push and no draft PR.
 - Comment on a PR from the diff, as a pending GitHub review.
 - Switch fast between the diff and the real file with the LSP.
 - Side by side, with little noise, as in delta.
@@ -37,7 +38,8 @@ Check a change to the review workflow against these requirements:
 
 Open items:
 
-- Test a full review on a real PR: comment, reply and submit in the Snacks PR buffer.
+- Test the local review on a real agent change: comment, send, then "since last review" (`<leader>rl`).
+- Send the review threads of your own PR to Claude, to fix the comments of other reviewers: for example an action in the `<leader>ra` picker.
 - Save `refs/reviewed/pr-<n>` when a review is submitted, not each time `review-pr` opens the PR.
 - Profile the scrolling lag in Java files of large multi-module projects: jdtls on and off, then semantic tokens, inlay hints, code lens, satellite and treesitter.
 

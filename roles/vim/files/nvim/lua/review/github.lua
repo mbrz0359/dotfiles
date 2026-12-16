@@ -1,6 +1,6 @@
--- Review a GitHub PR in Diffview: comments go into your pending GitHub review,
--- and the open review threads show next to their lines. review-pr (zsh) opens
--- nvim with the PR in $REVIEW_PR (JSON):
+-- The GitHub backend of the review (init.lua): comments go into your pending
+-- GitHub review, and the open review threads show next to their lines.
+-- review-pr (zsh) opens nvim with the PR in $REVIEW_PR (JSON):
 --   repo     owner/name
 --   number   the PR number
 --   base     the merge base of the PR's base branch and head
@@ -11,7 +11,10 @@
 -- the line numbers match the PR's diff on GitHub, so only there can you
 -- comment and see threads. You can edit and delete your pending comments
 -- there too. The submit, approve and reply actions are in the Snacks PR buffer
--- (M.open_pr).
+-- (M.finish).
+local dv = require("review.diffview")
+local ui = require("review.ui")
+
 local M = {}
 
 local ns = vim.api.nvim_create_namespace("review_threads")
@@ -86,8 +89,8 @@ end
 ---@return table?
 local function combined_view()
   local pr = M.pr()
-  local view = pr and require("diffview.lib").get_current_view()
-  if not (pr and view and view:instanceof(require("diffview.scene.views.diff.diff_view").DiffView)) then
+  local view = pr and dv.view("diff")
+  if not (pr and view) then
     return
   end
   local RevType = require("diffview.vcs.rev").RevType
@@ -162,33 +165,23 @@ end
 ---@param side "LEFT"|"RIGHT"
 ---@param path string
 local function decorate(buf, side, path)
-  vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  local count = vim.api.nvim_buf_line_count(buf)
+  local marks = {}
   for _, t in ipairs(threads) do
     local line = t.subjectType == "FILE" and 1 or t.line
-    if
-      t.path == path
-      and type(line) == "number"
-      and line <= count
-      and (t.diffSide == side or t.subjectType == "FILE")
-    then
+    if t.path == path and type(line) == "number" and (t.diffSide == side or t.subjectType == "FILE") then
       local first = t.comments[1]
-      local pending = vim.iter(t.comments):any(function(c) ---@param c review.Comment
-        return c.state == "PENDING"
-      end)
-      local text = ("💬 %d · %s: %s"):format(
-        #t.comments,
-        first.author,
-        vim.fn.strcharpart((first.body:gsub("%s+", " ")), 0, 60)
-      )
-      vim.api.nvim_buf_set_extmark(buf, ns, line - 1, 0, {
-        sign_text = "💬",
-        sign_hl_group = pending and "DiagnosticWarn" or "DiagnosticInfo",
-        virt_text = { { text .. (pending and " (pending)" or ""), "Comment" } },
-        virt_text_pos = "eol",
+      table.insert(marks, {
+        line = line,
+        count = #t.comments,
+        author = first.author,
+        body = first.body,
+        pending = vim.iter(t.comments):any(function(c) ---@param c review.Comment
+          return c.state == "PENDING"
+        end),
       })
     end
   end
+  ui.decorate(buf, ns, marks)
 end
 
 -- Decorates both panes of the combined view in this tab
@@ -205,21 +198,15 @@ local function decorate_view()
   end
 end
 
--- For diffview.lua's diff_buf_win_enter hook. An error here must not stop
--- the hook, which also sets up the diff pane: it becomes a warning.
+-- For diffview.lua's diff_buf_win_enter hook (init.lua)
 ---@param buf integer
 ---@param ctx {symbol: string}
 function M.on_diff_buf(buf, ctx)
-  local ok, err = pcall(function()
-    local view = combined_view()
-    local side = ({ a = "LEFT", b = "RIGHT" })[ctx.symbol]
-    local w = view and view.cur_layout[ctx.symbol]
-    if view and side and w and w.file and w.file.bufnr == buf and view.cur_entry then
-      decorate(buf, side, view.cur_entry.path)
-    end
-  end)
-  if not ok then
-    vim.notify("Review threads: " .. tostring(err), vim.log.levels.WARN)
+  local view = combined_view()
+  local side = ({ a = "LEFT", b = "RIGHT" })[ctx.symbol]
+  local w = view and view.cur_layout[ctx.symbol]
+  if view and side and w and w.file and w.file.bufnr == buf and view.cur_entry then
+    decorate(buf, side, view.cur_entry.path)
   end
 end
 
@@ -286,43 +273,6 @@ query($owner: String!, $name: String!, $number: Int!) {
   )
 end
 
--- Opens a float to write a comment, and calls submit with its text on <C-s>.
--- With text, the float starts with it, in normal mode.
----@param title string
----@param submit fun(body: string)
----@param text? string
-local function edit_comment(title, submit, text)
-  local win = Snacks.win({
-    title = " " .. title .. " ",
-    footer = " <C-s> save to pending review · q cancel ",
-    text = text and vim.split(text:gsub("\r", ""), "\n") or nil,
-    width = 0.6,
-    height = 0.3,
-    border = "rounded",
-    bo = { filetype = "markdown" },
-    wo = { wrap = true, linebreak = true },
-    keys = {
-      q = "close",
-      submit = {
-        "<C-s>",
-        function(self)
-          local body = vim.trim(table.concat(vim.api.nvim_buf_get_lines(self.buf, 0, -1, false), "\n"))
-          vim.cmd.stopinsert()
-          self:close()
-          if body ~= "" then
-            submit(body)
-          end
-        end,
-        mode = { "n", "i" },
-      },
-    },
-  })
-  vim.api.nvim_set_current_win(win.win)
-  if not text then
-    vim.cmd.startinsert()
-  end
-end
-
 -- Adds a comment on the cursor line (or the selected lines) to your pending
 -- review. A line outside the PR's hunks gets a comment on the file that
 -- names the line.
@@ -330,7 +280,7 @@ function M.comment()
   local pr = M.pr()
   local view = combined_view()
   if not (pr and view) then
-    vim.notify("Comments only in the combined view of the PR: <leader>rm switches to it", vim.log.levels.WARN)
+    vim.notify("Comments only in the combined view of the PR: <leader>rv opens it", vim.log.levels.WARN)
     return
   end
   local side, entry = current_side(view)
@@ -356,7 +306,7 @@ function M.comment()
   local title = file_level and ("Comment on %s (outside the diff: on the file)"):format(where)
     or ("Comment on %s"):format(where)
 
-  edit_comment(title, function(body)
+  ui.edit_comment(title, function(body)
     M.refresh(function(p)
       local function add(review_id)
         local vars = { review = review_id, path = path, body = body }
@@ -422,101 +372,97 @@ local function threads_on_line()
   end, threads)
 end
 
--- Shows the threads on the cursor line in a float
-function M.show_thread()
-  local md = {}
-  for _, t in ipairs(threads_on_line()) do
+-- The comments of the threads, for the float and the picker
+---@param ts review.Thread[]
+---@return review.ShownComment[]
+local function shown(ts)
+  local out = {}
+  for _, t in ipairs(ts) do
     for _, c in ipairs(t.comments) do
-      local pending = c.state == "PENDING" and " (pending)" or ""
-      vim.list_extend(md, { ("**%s** · %s%s"):format(c.author, c.createdAt:sub(1, 10), pending), "" })
-      vim.list_extend(md, vim.split(c.body:gsub("\r", ""), "\n"))
-      vim.list_extend(md, { "", "---", "" })
+      local state = c.createdAt:sub(1, 10) .. (c.state == "PENDING" and " (pending)" or "")
+      table.insert(out, { author = c.author, state = state, body = c.body })
     end
   end
-  if #md == 0 then
-    vim.notify("No open thread on this line", vim.log.levels.INFO)
-    return
-  end
-  Snacks.win({
-    text = md,
-    title = " Threads · <leader>rp to reply · <leader>re/rd edit/delete pending ",
-    width = 0.6,
-    height = 0.5,
-    border = "rounded",
-    bo = { filetype = "markdown" },
-    wo = { wrap = true, linebreak = true, conceallevel = 2 },
-    keys = { q = "close" },
-  })
+  return out
 end
 
--- Calls cb with one of your pending comments on the cursor line. With more
--- than one, you select it first.
----@param cb fun(c: review.Comment)
-local function pick_pending(cb)
+-- Shows the threads on the cursor line in a float
+function M.show_thread()
+  ui.show(shown(threads_on_line()), "Threads · <leader>rp to reply · <leader>re/rd edit/delete pending")
+end
+
+-- Your pending comments in the threads
+---@param ts review.Thread[]
+---@return review.Comment[]
+local function my_pending(ts)
   local mine = {}
-  for _, t in ipairs(threads_on_line()) do
+  for _, t in ipairs(ts) do
     for _, c in ipairs(t.comments) do
       if c.state == "PENDING" and c.mine then
         table.insert(mine, c)
       end
     end
   end
-  if #mine == 0 then
-    vim.notify("No pending comment of yours on this line", vim.log.levels.INFO)
-  elseif #mine == 1 then
-    cb(mine[1])
-  else
-    vim.ui.select(mine, {
-      prompt = "Pending comment",
-      format_item = function(c) ---@param c review.Comment
-        return vim.fn.strcharpart((c.body:gsub("%s+", " ")), 0, 80)
-      end,
-    }, function(c)
-      if c then
-        cb(c)
+  return mine
+end
+
+---@param c review.Comment
+local function edit(c)
+  ui.edit_comment("Edit pending comment", function(body)
+    graphql(
+      [[
+mutation($id: ID!, $body: String!) {
+  updatePullRequestReviewComment(input: { pullRequestReviewCommentId: $id, body: $body }) { clientMutationId }
+}]],
+      { id = c.id, body = body },
+      function()
+        vim.notify("Pending comment edited", vim.log.levels.INFO)
+        M.refresh()
       end
-    end)
+    )
+  end, c.body)
+end
+
+---@param c review.Comment
+local function delete(c)
+  if not ui.confirm_delete(c.body) then
+    return
   end
+  graphql(
+    [[
+mutation($id: ID!) {
+  deletePullRequestReviewComment(input: { id: $id }) { clientMutationId }
+}]],
+    { id = c.id },
+    function()
+      vim.notify("Pending comment deleted", vim.log.levels.INFO)
+      M.refresh()
+    end
+  )
 end
 
 -- Edits your pending comment on the cursor line
 function M.edit()
-  pick_pending(function(c)
-    edit_comment("Edit pending comment", function(body)
-      graphql(
-        [[
-mutation($id: ID!, $body: String!) {
-  updatePullRequestReviewComment(input: { pullRequestReviewCommentId: $id, body: $body }) { clientMutationId }
-}]],
-        { id = c.id, body = body },
-        function()
-          vim.notify("Pending comment edited", vim.log.levels.INFO)
-          M.refresh()
-        end
-      )
-    end, c.body)
-  end)
+  ui.select_pending(my_pending(threads_on_line()), edit)
 end
 
 -- Deletes your pending comment on the cursor line, after you confirm
 function M.delete()
-  pick_pending(function(c)
-    local preview = vim.fn.strcharpart((c.body:gsub("%s+", " ")), 0, 60)
-    if vim.fn.confirm(("Delete pending comment %q?"):format(preview), "&Delete\n&Cancel", 2) ~= 1 then
-      return
-    end
-    graphql(
-      [[
-mutation($id: ID!) {
-  deletePullRequestReviewComment(input: { id: $id }) { clientMutationId }
-}]],
-      { id = c.id },
-      function()
-        vim.notify("Pending comment deleted", vim.log.levels.INFO)
-        M.refresh()
-      end
-    )
-  end)
+  ui.select_pending(my_pending(threads_on_line()), delete)
+end
+
+-- Opens the combined view: the whole PR as one diff. With path, it shows
+-- that file first.
+---@param path? string
+local function open_combined(path)
+  local pr = assert(M.pr())
+  dv.close()
+  -- In a worktree, the right pane is the working tree: the real files, with the LSP
+  local args = { pr.worktree and pr.base or ("%s..%s"):format(pr.base, pr.head) }
+  if path then
+    table.insert(args, "--selected-file=" .. path)
+  end
+  require("diffview").open(args)
 end
 
 -- Switches between the combined view and the PR's commits one by one
@@ -525,48 +471,74 @@ function M.toggle_mode()
   if not pr then
     return
   end
-  local view = require("diffview.lib").get_current_view()
-  local to_history = combined_view() ~= nil
-  if view then
-    vim.cmd("DiffviewClose")
-  end
-  if to_history then
+  if combined_view() then
+    dv.close()
     vim.cmd(("DiffviewFileHistory --range=%s..%s"):format(pr.base, pr.head))
   else
-    -- In a worktree, the right pane is the working tree: the real files, with the LSP
-    vim.cmd("DiffviewOpen " .. (pr.worktree and pr.base or ("%s..%s"):format(pr.base, pr.head)))
+    open_combined()
   end
+end
+
+-- Opens the combined view, if this tab doesn't show it
+function M.open_view()
+  if M.pr() and not combined_view() then
+    open_combined()
+  end
+end
+
+-- Goes to the thread in the combined view
+---@param t review.Thread
+local function jump(t)
+  local view = combined_view()
+  if view then
+    view:set_file_by_path(t.path, true)
+  else
+    open_combined(t.path)
+  end
+  local symbol = t.diffSide == "LEFT" and t.subjectType ~= "FILE" and "a" or "b"
+  dv.go_to(t.path, t.subjectType == "FILE" and 1 or t.line or 1, function(file)
+    return file.symbol == symbol
+  end)
+end
+
+-- Lists the open threads of the PR in a picker
+function M.pick()
+  M.refresh(function()
+    local items = {}
+    for _, t in ipairs(threads) do
+      local first = t.comments[1]
+      local where = t.subjectType == "FILE" and t.path
+        or ("%s:%d%s"):format(t.path, t.line, t.diffSide == "LEFT" and " (old)" or "")
+      table.insert(items, {
+        text = where .. " " .. first.author .. " " .. first.body,
+        where = where,
+        summary = ("%s: %s"):format(first.author, ui.one_line(first.body, 80)),
+        pending = #my_pending({ t }) > 0,
+        preview = { text = table.concat(ui.comments_md(shown({ t })), "\n"), ft = "markdown", loc = false },
+        thread = t,
+      })
+    end
+    ui.pick(items, {
+      jump = function(item)
+        jump(item.thread)
+      end,
+      edit = function(item)
+        ui.select_pending(my_pending({ item.thread }), edit)
+      end,
+      delete = function(item)
+        ui.select_pending(my_pending({ item.thread }), delete)
+      end,
+    })
+  end)
 end
 
 -- Opens the Snacks PR buffer: description, comments, checks, and the actions
 -- to submit your review, approve and reply
-function M.open_pr()
+function M.finish()
   local pr = M.pr()
   if pr then
     vim.cmd.tabedit(("gh://%s/pr/%d"):format(pr.repo, pr.number))
   end
-end
-
--- The Diffview keymaps (view and panels) of the review
-function M.keymaps()
-  local function map(mode, lhs, fn, desc)
-    return { mode, lhs, fn, { desc = desc } }
-  end
-  local common = {
-    map("n", "<leader>rm", M.toggle_mode, "Review: combined or commit by commit"),
-    map("n", "<leader>rp", M.open_pr, "Review: PR buffer (submit, approve, reply)"),
-    map("n", "<leader>rr", M.refresh, "Review: refresh threads"),
-  }
-  return {
-    view = vim.list_extend({
-      map({ "n", "x" }, "<leader>rc", M.comment, "Review: comment"),
-      map("n", "<leader>rd", M.delete, "Review: delete pending comment"),
-      map("n", "<leader>re", M.edit, "Review: edit pending comment"),
-      map("n", "<leader>rt", M.show_thread, "Review: show threads on line"),
-    }, vim.deepcopy(common)),
-    file_panel = vim.deepcopy(common),
-    file_history_panel = vim.deepcopy(common),
-  }
 end
 
 -- For diffview.lua's view_opened hook: gets the threads for a combined view
