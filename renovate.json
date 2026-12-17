@@ -24,6 +24,16 @@
       "automerge": true
     },
     {
+      "description": "Samba image tags join the variant, Alpine and Samba versions, which Docker versioning can't parse",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/servercontainers/samba"
+      ],
+      "versioning": "regex:^(?<compatibility>smbd-only)-a(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-s4\\.(?<build>\\d+)\\.(?<revision>\\d+)-r\\d+$"
+    },
+    {
       "description": "Merge patch collection updates once CI passes; ayem installs them via ansible-pull",
       "matchManagers": [
         "ansible-galaxy"

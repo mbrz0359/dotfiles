@@ -57,6 +57,7 @@
     - plex
     - portainer
     - raspberry-pi
+    - samba
     - syncthing
     - unattended-upgrades
     - unit-status
