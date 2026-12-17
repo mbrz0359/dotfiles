@@ -86,6 +86,14 @@ return {
       -- :JdtUpdateDebugConfig adds the launch configurations on demand.
       opts.dap_main = false
 
+      -- Send the settings in the initialize request too. Without them, jdtls
+      -- imports a new workspace with default settings, then updates all Maven
+      -- projects again when the settings arrive.
+      opts.jdtls = function(config)
+        config.init_options.settings = config.settings
+        return config
+      end
+
       if jdk25 then
         vim.list_extend(opts.cmd, { "--java-executable", jdk25 .. "/bin/java" })
       else
