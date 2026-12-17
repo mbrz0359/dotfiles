@@ -245,10 +245,15 @@ return {
           -- Space f p lists all projects in these folders, not only recent
           -- ones: ~/Workspace on my own hosts, IntelliJ's default folder on the
           -- work host. fd skips the folder that a host does not have. zsh sets
-          -- PROJECT_ROOTS (projects.zsh), which review-pr also reads.
+          -- PROJECT_ROOTS (projects.zsh), which review-pr also reads. A clone
+          -- is one or two folders deep, so .git is at depth 2 or 3. Only .git
+          -- marks a project: at depth 3, the other default patterns
+          -- (package.json, Makefile) would add subfolders of clones.
           projects = {
             dev = vim.env.PROJECT_ROOTS and vim.split(vim.env.PROJECT_ROOTS, ":", { trimempty = true })
               or { "~/Workspace", "~/IdeaProjects" },
+            max_depth = 3,
+            patterns = { ".git" },
           },
         },
       },

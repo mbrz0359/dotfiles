@@ -21,13 +21,23 @@ function _github-remote {
 }
 
 # Print the directory of a local clone of GitHub repository $1 (owner/name):
-# the current directory or a zoxide match for the name. Never a review
-# worktree of review-pr, where a checkout would replace the PR under review.
+# the current directory, a zoxide match for the name, or a clone one or two
+# folders deep in PROJECT_ROOTS (projects.zsh). zoxide knows a clone only after
+# a cd into it. Never a review worktree of review-pr, where a checkout would
+# replace the PR under review.
 function _github-clone {
-  local repo=${(L)1} dir
-  local dirs=($PWD ${${(f)"$(zoxide query -l ${repo:t})"}:#})
-  dirs=(${dirs:#*/.reviews/*})
-  # First compare the remote URLs, which is fast
+  local repo=${(L)1} dir root
+  local named=($PWD ${${(f)"$(zoxide query -l ${repo:t})"}:#}) clones=()
+  for root in ${(s.:.)PROJECT_ROOTS}; do
+    clones+=(${root:A}/{*,*/*}/.git(N:h))
+  done
+  for dir in $clones; do
+    [[ ${(L)dir:t} == ${repo:t} ]] && named+=($dir)
+  done
+  named=(${(u)named:#*/.reviews/*})
+  local dirs=($named ${clones:#*/.reviews/*})
+  dirs=(${(u)dirs})
+  # First compare the remote URLs of all candidates, which is fast
   for dir in $dirs; do
     if _github-remote $repo $dir >/dev/null; then
       print -r -- $dir
@@ -35,8 +45,9 @@ function _github-clone {
     fi
   done
   # Then ask gh repo view. It knows SSH host aliases and renamed
-  # repositories, but asks the GitHub API (about 0.5 s).
-  for dir in $dirs; do
+  # repositories, but asks the GitHub API (about 0.5 s): only for the
+  # candidates that have the name.
+  for dir in $named; do
     if [[ ${(L)"$(cd $dir && gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)"} == $repo ]]; then
       print -r -- $dir
       return
