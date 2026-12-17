@@ -240,6 +240,11 @@ return {
           },
           git_log_file = { confirm = "diffview_commit" },
           git_log_line = { confirm = "diffview_commit" },
+          -- gr, gI and gd: show only the file name. In a Java project the
+          -- path is mostly package folders, and it hides the name.
+          lsp_references = { formatters = { file = { filename_only = true } } },
+          lsp_implementations = { formatters = { file = { filename_only = true } } },
+          lsp_definitions = { formatters = { file = { filename_only = true } } },
           -- Remote branches too, as the branches of a PR from GitHub
           git_branches = { all = true, confirm = "git_switch" },
           -- Space f p lists all projects in these folders, not only recent
