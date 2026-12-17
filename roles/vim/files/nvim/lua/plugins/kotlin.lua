@@ -10,6 +10,13 @@ return {
         kotlin_lsp = {
           mason = false,
           cmd = { "kotlin-lsp", "--stdio" },
+          -- The root of a multi-module project, not the module of the file:
+          -- the nearest pom.xml or build.gradle(.kts) only when there is none
+          -- of the first group. These are the groups of lspconfig's jdtls.
+          root_markers = {
+            { "mvnw", "gradlew", "settings.gradle", "settings.gradle.kts", ".git" },
+            { "pom.xml", "build.gradle", "build.gradle.kts", "workspace.json" },
+          },
         },
       },
     },
