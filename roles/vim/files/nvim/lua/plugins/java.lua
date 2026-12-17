@@ -81,6 +81,11 @@ return {
       end
       opts.settings.java.configuration = { runtimes = runtimes }
 
+      -- Don't search the workspace for main classes each time jdtls attaches
+      -- to a buffer: on a large workspace this loads jdtls while it builds.
+      -- :JdtUpdateDebugConfig adds the launch configurations on demand.
+      opts.dap_main = false
+
       if jdk25 then
         vim.list_extend(opts.cmd, { "--java-executable", jdk25 .. "/bin/java" })
       else
