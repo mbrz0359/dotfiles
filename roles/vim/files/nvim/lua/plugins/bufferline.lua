@@ -13,7 +13,13 @@ return {
   {
     "akinsho/bufferline.nvim",
     opts = {
-      options = { auto_toggle_bufferline = false },
+      options = {
+        auto_toggle_bufferline = false,
+        -- On each redraw, bufferline copies the diagnostics of all buffers.
+        -- After a language server reports on a large workspace, that takes
+        -- about 30 ms, and scrolling becomes slow.
+        diagnostics = false,
+      },
     },
     init = function()
       vim.api.nvim_create_autocmd({ "VimEnter", "BufAdd", "BufDelete", "TabNew", "TabClosed", "TabEnter" }, {
