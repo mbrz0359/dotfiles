@@ -12,3 +12,7 @@ work
 
 [pi]
 ayem # aarch64
+
+[other]
+dumac # x86_64
+yagrum # x86_64

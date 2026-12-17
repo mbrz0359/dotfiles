@@ -4,7 +4,7 @@ Ansible playbook for my machines. **This repository is public on GitHub.** Treat
 
 ## Layout
 
-- `local.yml`: one play per inventory group that has its own roles. `fedora` (parent of `desktop` and `work`) has the shared roles, then `desktop` adds its own, then `pi`. `work` has no play; add one when it needs a role the other Fedora hosts don't. Keep role lists alphabetical.
+- `local.yml`: one play per inventory group that has its own roles. `fedora` (parent of `desktop` and `work`) has the shared roles, then `desktop` adds its own, then `pi`, then `other` (non-Fedora hosts that get only a few roles). `work` has no play; add one when it needs a role the other Fedora hosts don't. Keep role lists alphabetical.
 - `hosts`: inventory. `ayem` is the Raspberry Pi. Hostnames match inventory names.
 - `group_vars/{all,fedora,desktop,work,pi}.yml`: variables, including inline vault-encrypted secrets.
 - `backups/`: settings the playbook can't apply (see README.md). No role uses them.
@@ -19,6 +19,7 @@ export ANSIBLE_VAULT_IDENTITY_LIST="default@$PWD/vault-keyring-client.sh"
 ```
 
 - ayem (over SSH, passwordless sudo): `ansible-playbook local.yml -l ayem [--check]`. Do a `--check` run for changes to the `pi` play.
+- dumac, yagrum (over SSH, as the vaulted `ansible_user`): `ansible-playbook local.yml -l <host> -K` needs that host's sudo password. Ask me to run it in my own terminal.
 - Local desktop: `ansible-playbook local.yml -l maciej-pc -K` needs my sudo password (`hosts` sets a local connection for it). Ask me to run it in my own terminal; `!` can't read the password.
 - Checks: CI (`.github/workflows/ci.yml`) runs ansible-lint, markdownlint-cli2, the hook tests and the Renovate config validator. `.githooks/pre-commit` runs all but the Renovate validator before each commit, plus StyLua and lua-language-server on Lua and lints of the staged encrypted files, which CI can't read. Its comments say what runs when. Run ansible-lint with `ANSIBLE_VAULT_IDENTITY_LIST` unset, as CI and the hook do: with the password, the parallel syntax checks query the keyring and fail at random.
 - Install tools only through the playbook: add the tool to the right `cli-tools-<group>.toml`, then ask me to run the playbook, and test the tool after that run. It is not on `PATH` before then: its mise shim refuses to run.

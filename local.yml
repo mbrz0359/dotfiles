@@ -62,3 +62,10 @@
     - syncthing
     - unattended-upgrades
     - unit-status
+
+- name: Other
+  hosts: other
+  gather_subset: [min]
+  roles:
+    - etc-hosts
+    - samba-mount
