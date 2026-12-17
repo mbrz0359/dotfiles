@@ -80,7 +80,7 @@ local function rev_label(repo, rev)
   elseif kind == "index" then
     return " (staged)"
   elseif rev == repo:snapshot_id() then
-    return " (last review)"
+    return (" (last review, commit %s)"):format(rev:sub(1, 10))
   end
   return (" (commit %s)"):format(rev:sub(1, 10))
 end
@@ -335,20 +335,26 @@ local function jump(repo, c)
   dv.go_to(c.path, c.end_line, matches)
 end
 
--- The prompt for one comment: where, the code and the comment
+-- The prompt for one comment: where, and the comment. The code goes only
+-- when with_code is set, or when the comment is outdated: then the lines no
+-- longer show the code it is on.
 ---@param repo review.Repo
 ---@param n integer
 ---@param p review.local.Placed
-local function prompt_section(repo, n, p)
+---@param with_code? boolean
+local function prompt_section(repo, n, p, with_code)
   local c = p.comment
   local head = ("## %d. `%s`"):format(n, describe(repo, c))
   if p.outdated then
     head = head .. " (outdated: this code changed after the comment)"
   end
-  local ft = vim.filetype.match({ filename = c.path }) or ""
-  local md = { head, "", "```" .. ft }
-  vim.list_extend(md, c.text)
-  vim.list_extend(md, { "```", "" })
+  local md = { head, "" }
+  if with_code or p.outdated then
+    local ft = vim.filetype.match({ filename = c.path }) or ""
+    table.insert(md, "```" .. ft)
+    vim.list_extend(md, c.text)
+    vim.list_extend(md, { "```", "" })
+  end
   return vim.list_extend(md, vim.split(c.body, "\n"))
 end
 
@@ -362,7 +368,7 @@ function M.pick()
   local items = {}
   for _, p in ipairs(place_all(repo)) do
     local where = describe(repo, p.comment) .. (p.outdated and " (outdated)" or "")
-    local md = prompt_section(repo, #items + 1, p)
+    local md = prompt_section(repo, #items + 1, p, true)
     table.insert(md, 2, "")
     table.insert(md, 3, p.pending and "Pending" or "Sent to Claude")
     table.insert(items, {
@@ -427,8 +433,8 @@ local function send(repo, text)
   return true
 end
 
--- Opens a float with the prompt for Claude: your pending comments, with the
--- code they are on. Edit it as you like. <C-s> sends it and D discards the
+-- Opens a float with the prompt for Claude: your pending comments and where
+-- they are. Edit it as you like. <C-s> sends it and D discards the
 -- review.
 function M.finish()
   local repo = current_repo()
@@ -442,13 +448,11 @@ function M.finish()
     vim.notify("No pending comments", vim.log.levels.INFO)
     return
   end
-  local md = {
-    ("Review of your changes: %d comments. For each one, change the code, or answer it when it is a question."):format(
-      #pending
-    ),
-  }
+  local md = {}
   for i, p in ipairs(pending) do
-    table.insert(md, "")
+    if i > 1 then
+      table.insert(md, "")
+    end
     vim.list_extend(md, prompt_section(repo, i, p))
   end
   ui.float({
