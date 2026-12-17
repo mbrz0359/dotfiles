@@ -1,5 +1,5 @@
 -- No diagnostics as virtual text at the end of lines in Markdown: there, most
--- are style warnings from markdownlint. Signs and underlines stay.
+-- are style warnings from markdownlint. Underlines stay.
 return {
   {
     "neovim/nvim-lspconfig",
