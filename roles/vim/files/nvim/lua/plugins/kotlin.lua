@@ -14,4 +14,13 @@ return {
       },
     },
   },
+  -- No ktlint warnings: almost all of them are about formatting, which
+  -- Space c f fixes. ktlint still formats (conform).
+  {
+    "mfussenegger/nvim-lint",
+    optional = true,
+    opts = function(_, opts)
+      opts.linters_by_ft.kotlin = nil
+    end,
+  },
 }
