@@ -39,6 +39,7 @@
     - coolercontrol
     - etc-hosts
     - libvirt
+    - samba-mount
     - syncthing
     - unit-status
 

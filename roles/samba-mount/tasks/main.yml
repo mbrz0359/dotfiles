@@ -1,0 +1,26 @@
+---
+- name: Install CIFS tools
+  ansible.builtin.package:
+    name: cifs-utils
+    state: present
+  become: true
+
+- name: Copy Samba credentials
+  ansible.builtin.copy:
+    content: |
+      username=maciej
+      password={{ samba_password }}
+    dest: /etc/ayem-smb.cred
+    mode: "0600"
+  diff: false
+  become: true
+
+# Automount, so boot doesn't wait for ayem and a missing share doesn't fail it
+- name: Mount the shared folder on ayem
+  ansible.posix.mount:
+    src: //ayem/shared
+    path: /mnt/shared
+    fstype: cifs
+    opts: "credentials=/etc/ayem-smb.cred,uid={{ ansible_facts['user_uid'] }},gid={{ ansible_facts['user_gid'] }},_netdev,nofail,x-systemd.automount"
+    state: mounted
+  become: true
