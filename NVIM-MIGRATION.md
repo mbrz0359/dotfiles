@@ -2,10 +2,24 @@
 
 The nvim config (`roles/vim/files/nvim`) replaces IntelliJ for code review and tests in Java and Helm chart projects. These items are still open. Delete this file when they are done.
 
-## Config
+## Tests
+
+jdtls runs the Java tests (`lua/plugins/java.lua`), and Maven in Overseer runs the Kotlin tests (`kotlin_test.lua`).
+
+Check a change to the test keys against these requirements:
+
+- Each `Space t` key does the same job in Java and in Kotlin: `t` file, `r` nearest, `T` pick, `l` last, `o` output.
+- Each test key goes to a runner that works in that buffer. A global key of a plugin with no runner for the language stays off.
+- Results show the same way in both languages: counts in a notification, failures in Trouble (`test_report.lua`).
+- A test runs the current sources: unsaved and unbuilt changes are saved and built first.
+
+Open items:
 
 - Kotlin debugging. kotlin-lsp has no debugger. The `lang.kotlin` dap configuration needs fwcd's `kotlin-debug-adapter`, which the config does not install. A test can be debugged by attaching to Maven's `-Dmaven.surefire.debug` (port 5005).
-- Test on real projects: the Kotlin test keys (`kotlin_test.lua`), and the Java `Space t l` and `Space t o`.
+- Test on real projects: the Kotlin test keys, and the Java `Space t l` and `Space t o`.
+
+## Config
+
 - Turn on the `coding.yanky` extra: yank history picker (IntelliJ's clipboard history).
 - Overseer has no templates yet: Maven goals can become templates if they are useful.
 

@@ -6,7 +6,11 @@
 # never fires without a UI. It returns the value to print (through vim.inspect).
 # An error prints "ERROR: ..." and exits 1. Wait for slow work, such as LSP
 # attach, inside the Lua file with vim.wait(ms, condition). nvim stops after
-# NVIM_HEADLESS_TIMEOUT seconds (default 120).
+# NVIM_HEADLESS_TIMEOUT seconds (default 120): raise it for a Maven run.
+#
+# Noice replaces vim.notify again after the Lua file replaces it: read the
+# notifications from Snacks.notifier.get_history(). which-key adds buffer keys
+# after a delay: vim.wait() before maparg() reads them.
 #
 # The config is a copy (lazy.nvim can rewrite lazy-lock.json), with its own
 # state directory and no ShaDa. Plugins, Mason tools and treesitter parsers come
