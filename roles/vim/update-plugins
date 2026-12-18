@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Summary: Update the nvim plugins to their latest commits and write the new lazy-lock.json into this repo.
+# Usage: roles/vim/update-plugins
+#
+# Run it on the desktop only: the other hosts restore the repo's lock file.
+# lazy.nvim updates a copy of the repo's config, as tests/nvim-headless does, so
+# the update follows the repo's plugin specs even when ~/.config/nvim is older.
+# The plugins in ~/.local/share/nvim/lazy change. Review the lock file diff,
+# commit it, then run the playbook: it copies the lock file to ~/.config/nvim.
+set -euo pipefail
+
+config=$(realpath "$(dirname "$0")/files/nvim")
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/config" "$tmp/state"
+cp -R "$config" "$tmp/config/nvim"
+
+# mise (java.lua runs `mise where`) must keep the real config and state: with
+# other directories it finds no JDKs and can prune real installs.
+export MISE_CONFIG_DIR=${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}
+export MISE_STATE_DIR=${MISE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mise}
+
+# lazy.nvim prints each task of each plugin: keep that log for a failure.
+echo "Updating the plugins (this takes about a minute)" >&2
+if ! XDG_CONFIG_HOME=$tmp/config XDG_STATE_HOME=$tmp/state \
+  timeout 600 nvim --headless -i NONE "+Lazy! update" +qa >"$tmp/log" 2>&1; then
+  sed 's/\x1b\[[0-9;]*m//g' "$tmp/log" >&2
+  echo "The update failed: the repo's lazy-lock.json did not change" >&2
+  exit 1
+fi
+
+jq -rn --slurpfile old "$config/lazy-lock.json" --slurpfile new "$tmp/config/nvim/lazy-lock.json" '
+  ($old[0] | keys) + ($new[0] | keys) | unique[] as $k
+  | ($old[0][$k].commit // "" | .[:7]) as $from
+  | ($new[0][$k].commit // "" | .[:7]) as $to
+  | select($from != $to)
+  | if $from == "" then "added    \($k) \($to)"
+    elif $to == "" then "removed  \($k)"
+    else "updated  \($k) \($from) -> \($to)" end'
+
+cp "$tmp/config/nvim/lazy-lock.json" "$config/lazy-lock.json"
