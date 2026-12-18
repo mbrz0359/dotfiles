@@ -115,6 +115,10 @@ local function highlights(c)
     ["@markup.link"] = { fg = m.yellow },
     ["@markup.link.label"] = { fg = m.red, underline = true },
     ["@markup.link.url"] = { fg = m.orange },
+    -- Hugo admonition shortcodes (see markdown.lua), in the colors of the rendered docs
+    HugoAdmonInfo = { fg = m.blue },
+    HugoAdmonImportant = { fg = m.red },
+    HugoAdmonCaution = { fg = m.orange },
 
     -- LSP semantic tokens (jdtls, Kotlin)
     ["@lsp.type.record"] = { link = "@type" },
