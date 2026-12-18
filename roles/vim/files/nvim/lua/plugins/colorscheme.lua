@@ -243,4 +243,7 @@ return {
     },
   },
   { "LazyVim/LazyVim", opts = { colorscheme = "material" } },
+  -- LazyVim's default colorschemes, which material replaces
+  { "folke/tokyonight.nvim", enabled = false },
+  { "catppuccin/nvim", name = "catppuccin", enabled = false },
 }
