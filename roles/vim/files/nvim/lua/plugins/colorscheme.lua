@@ -216,7 +216,6 @@ return {
         "flash",
         "gitsigns",
         "mini",
-        "neotest",
         "noice",
         "trouble",
         "which-key",

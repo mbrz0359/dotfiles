@@ -4,10 +4,9 @@ The nvim config (`roles/vim/files/nvim`) replaces IntelliJ for code review and t
 
 ## Config
 
-- Kotlin tests and debugging. kotlin-lsp has no debugger or test runner, and the `lang.kotlin` dap configuration needs fwcd's `kotlin-debug-adapter`, which is not installed.
-- Turn on these LazyVim extras one at a time, first `coding.yanky`:
-  - `coding.yanky`: yank history picker (IntelliJ's clipboard history).
-  - `util.rest`: `.http` request files with kulala.nvim (Ultimate's HTTP client). Only if the HTTP client is in use.
+- Kotlin debugging. kotlin-lsp has no debugger. The `lang.kotlin` dap configuration needs fwcd's `kotlin-debug-adapter`, which the config does not install. A test can be debugged by attaching to Maven's `-Dmaven.surefire.debug` (port 5005).
+- Test on real projects: the Kotlin test keys (`kotlin_test.lua`), and the Java `Space t l` and `Space t o`.
+- Turn on the `coding.yanky` extra: yank history picker (IntelliJ's clipboard history).
 - Overseer has no templates yet: Maven goals can become templates if they are useful.
 
 These extras were tried or considered and are not wanted:
@@ -19,6 +18,8 @@ These extras were tried or considered and are not wanted:
 - `coding.neogen`: Claude writes most doc comments.
 - `util.octo`: Diffview is the one diff UI, and octo shows only GitHub PRs, not uncommitted changes or history.
 - `util.project`: `Space f p` already opens the Snacks projects picker.
+- `test.core` (neotest): removed, as it had no adapter. jdtls runs the Java tests and `kotlin_test.lua` the Kotlin tests.
+- `util.rest` (`.http` request files with kulala.nvim): skipped for now, the HTTP client is rarely used.
 
 ## PR review
 

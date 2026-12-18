@@ -16,23 +16,26 @@ local build_status = { failed = 0, succeeded = 1, with_error = 2, cancelled = 3 
 
 -- jdtls writes the test results to the dap REPL, which closes with the
 -- debugger panels, and puts the failures in the quickfix list without opening
--- it. Show the counts in a notification (kept in the history, Space s n) and
--- the failures in Trouble. A run with no failures closes Trouble.
+-- it. Show them as test_report.lua does.
 ---@param items vim.quickfix.entry[] failures with a location
 ---@param tests { failed: boolean? }[]
 local function after_test(items, tests)
   local failed = #vim.tbl_filter(function(test)
     return test.failed
   end, tests)
-  local trouble = require("trouble")
-  if failed == 0 then
-    vim.notify(("Tests: ✓ %d passed"):format(#tests))
-    trouble.close({ mode = "quickfix" })
-    return
-  end
-  vim.notify(("Tests: ✗ %d failed, ✓ %d passed"):format(failed, #tests - failed), vim.log.levels.ERROR)
-  if #items > 0 then
-    trouble.open({ mode = "quickfix", focus = false })
+  require("test_report").show(failed, #tests - failed, #items > 0)
+end
+
+-- Whether nvim-dap's last run was a test, which dap.run_last() runs again
+-- with the same hooks (after_test). A test run sets test_pending before it
+-- calls jdtls, and jdtls starts nvim-dap later.
+local test_pending, last_run_is_test = false, false
+
+local function mark_test_run()
+  test_pending = true
+  require("dap").listeners.on_config["java_test"] = function(config)
+    last_run_is_test, test_pending = test_pending, false
+    return config
   end
 end
 
@@ -58,6 +61,7 @@ local function with_build(run)
         vim.notify("The workspace has compile errors (Space x X)", vim.log.levels.WARN)
       end
       if vim.api.nvim_get_current_buf() == buf then
+        mark_test_run()
         run({ after_test = after_test })
       end
     end, buf)
@@ -111,9 +115,29 @@ return {
         require("which-key").add({
           mode = "n",
           buffer = args.buf,
+          { "<leader>t", group = "test" },
           { "<leader>tt", with_build(jdtls_dap.test_class), desc = "Run All Test" },
           { "<leader>tr", with_build(jdtls_dap.test_nearest_method), desc = "Run Nearest Test" },
           { "<leader>tT", with_build(jdtls_dap.pick_test), desc = "Run Test" },
+          {
+            "<leader>tl",
+            with_build(function()
+              if last_run_is_test then
+                require("dap").run_last()
+              else
+                vim.notify("No Java test ran yet", vim.log.levels.WARN)
+              end
+            end),
+            desc = "Run Last Test",
+          },
+          -- jdtls writes the test output there
+          {
+            "<leader>to",
+            function()
+              require("dap").repl.toggle()
+            end,
+            desc = "Show Test Output (dap REPL)",
+          },
         })
       end
     end,

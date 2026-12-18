@@ -21,6 +21,37 @@ return {
       },
     },
   },
+  -- Test keys in Kotlin files of Maven projects, as for Java: they run Maven
+  -- in Overseer (kotlin_test.lua)
+  {
+    "stevearc/overseer.nvim",
+    init = function()
+      vim.api.nvim_create_autocmd("FileType", {
+        pattern = "kotlin",
+        callback = function(args)
+          if not vim.fs.root(args.buf, "pom.xml") then
+            return
+          end
+          local function test(fn, ...)
+            local fn_args = { ... }
+            return function()
+              require("kotlin_test")[fn](unpack(fn_args))
+            end
+          end
+          require("which-key").add({
+            mode = "n",
+            buffer = args.buf,
+            { "<leader>t", group = "test" },
+            { "<leader>tt", test("run", false), desc = "Run All Test" },
+            { "<leader>tr", test("run", true), desc = "Run Nearest Test" },
+            { "<leader>tT", test("pick"), desc = "Run Test" },
+            { "<leader>tl", test("run_last"), desc = "Run Last Test" },
+            { "<leader>to", test("output"), desc = "Show Test Output" },
+          })
+        end,
+      })
+    end,
+  },
   -- No ktlint warnings: almost all of them are about formatting, which
   -- Space c f fixes. ktlint still formats (conform).
   {
