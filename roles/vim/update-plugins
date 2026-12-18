@@ -9,6 +9,12 @@
 # commit it, then run the playbook: it copies the lock file to ~/.config/nvim.
 set -euo pipefail
 
+# The playbook's handler runs `Lazy! restore` on the same plugin directories.
+if pgrep -f 'Lazy! (restore|update)' >/dev/null; then
+  echo "Another lazy.nvim restore or update is running: wait for it to finish" >&2
+  exit 1
+fi
+
 config=$(realpath "$(dirname "$0")/files/nvim")
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -20,10 +26,29 @@ cp -R "$config" "$tmp/config/nvim"
 export MISE_CONFIG_DIR=${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}
 export MISE_STATE_DIR=${MISE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mise}
 
+# `Lazy! update` exits 0 when a plugin fails: check each plugin's tasks. In
+# headless mode, lazy.nvim marks a failed git command as an error only when it
+# does not print the git output directly.
+cat >"$tmp/update.lua" <<'EOF'
+require("lazy.core.config").options.headless.process = false
+require("lazy").update({ wait = true, show = false })
+local failed = {}
+for _, plugin in pairs(require("lazy.core.config").plugins) do
+  if require("lazy.core.plugin").has_errors(plugin) then
+    table.insert(failed, plugin.name)
+  end
+end
+if #failed > 0 then
+  print("Failed plugins: " .. table.concat(failed, " "))
+  vim.cmd("cquit 1")
+end
+vim.cmd("qa")
+EOF
+
 # lazy.nvim prints each task of each plugin: keep that log for a failure.
 echo "Updating the plugins (this takes about a minute)" >&2
 if ! XDG_CONFIG_HOME=$tmp/config XDG_STATE_HOME=$tmp/state \
-  timeout 600 nvim --headless -i NONE "+Lazy! update" +qa >"$tmp/log" 2>&1; then
+  timeout 600 nvim --headless -i NONE -c "luafile $tmp/update.lua" >"$tmp/log" 2>&1; then
   sed 's/\x1b\[[0-9;]*m//g' "$tmp/log" >&2
   echo "The update failed: the repo's lazy-lock.json did not change" >&2
   exit 1

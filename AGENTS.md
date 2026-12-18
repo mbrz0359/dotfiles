@@ -32,7 +32,7 @@ The `vim` role copies `roles/vim/files/nvim` to `~/.config/nvim` on each run: ch
 - Test changes with `roles/vim/tests/nvim-headless` (see its header).
 - Read a plugin's source and `doc/` in `~/.local/share/nvim/lazy/<plugin>`, not on the web. To read a plugin that is not in the config yet, add its spec and run `nvim-headless`, which installs it.
 - Turn on LazyVim extras in `lua/config/lazy.lua`. `:LazyExtras` writes `lazyvim.json`, which stays on one host.
-- Update plugins only on the desktop: `:Lazy update`, then copy `~/.config/nvim/lazy-lock.json` into the repository. The other hosts restore that lock file. Renovate does not update it.
+- Update plugins only on the desktop, with `roles/vim/update-plugins` (see its header). The other hosts restore the repository's lock file. Renovate does not update it.
 - Add spelling words to the encrypted `spell/en.utf-8.add`. `zg` keeps a word on one host only.
 
 ## Secrets
