@@ -1,4 +1,8 @@
 ---
+# Listed in rules/ansible-managed.md, so that Claude changes them through the playbook
+claude_managed_dirs:
+  - ~/.config/nvim/
+
 claude_plugins:
   - claude-md-management@claude-plugins-official
   - code-modernization@claude-plugins-official
