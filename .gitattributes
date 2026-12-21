@@ -5,6 +5,7 @@
 roles/backup/files/*/config.sh                    vault=a-backup-configuration
 roles/claude/files/hooks/guard-history-rewrite.sh vault=a-Claude-hook
 roles/claude/files/managed-settings.d/work.json   vault=the-Claude-settings-of-work-computers
+roles/claude/files/skills/fedora/pr/**            vault=a-Claude-skill
 roles/claude/files/skills/work/**                 vault=a-work-Claude-skill
 roles/claude/tests/guard-history-rewrite.bats     vault=the-Claude-hook-tests
 roles/scripts/files/bin/**                        vault=a-script
