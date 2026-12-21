@@ -198,6 +198,9 @@ return {
           { section = "startup" },
         },
       },
+      -- Images in the terminal: Markdown image links and Mermaid code blocks
+      -- (needs mmdc, from cli-tools-common.toml)
+      image = {},
       picker = {
         actions = {
           diffview_commit = diffview_commit,
