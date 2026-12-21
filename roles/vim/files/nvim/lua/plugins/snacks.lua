@@ -200,7 +200,18 @@ return {
       },
       -- Images in the terminal: Markdown image links and Mermaid code blocks
       -- (needs mmdc, from cli-tools-common.toml)
-      image = {},
+      image = {
+        convert = {
+          -- Snacks' default arguments, with the Normal background in place of "transparent":
+          -- mmdc cannot make a transparent screenshot with Firefox (zsh/desktop/mermaid.zsh).
+          mermaid = function()
+            local theme = vim.o.background == "light" and "neutral" or "dark"
+            local bg = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).bg
+            local background = bg and string.format("#%06x", bg) or "transparent"
+            return { "-i", "{src}", "-o", "{file}", "-b", background, "-t", theme, "-s", "{scale}" }
+          end,
+        },
+      },
       picker = {
         actions = {
           diffview_commit = diffview_commit,
