@@ -74,6 +74,9 @@ return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
     opts = {
+      -- The default ("hide") conceals the closing fence line, and with it the diagram
+      -- image that Snacks attaches to that line: the image shows only with the cursor there.
+      code = { border = "thin" },
       custom_handlers = {
         markdown = { extends = true, parse = admon_marks },
       },
