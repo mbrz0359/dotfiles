@@ -1,0 +1,8 @@
+[Unit]
+Description=Mount the shared folder on ayem on first access
+
+[Automount]
+Where={{ samba_mount_path }}
+
+[Install]
+WantedBy=remote-fs.target

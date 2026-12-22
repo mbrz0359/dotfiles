@@ -1,0 +1,4 @@
+---
+samba_mount_path: /mnt/shared
+# systemd names mount units after the path; paths with "-" or spaces need systemd-escape
+samba_mount_unit: "{{ samba_mount_path[1:] | replace('/', '-') }}"

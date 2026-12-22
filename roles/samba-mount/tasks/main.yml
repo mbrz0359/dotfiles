@@ -15,12 +15,46 @@
   diff: false
   become: true
 
-# Automount, so boot doesn't wait for ayem and a missing share doesn't fail it
-- name: Mount the shared folder on ayem
+# The units replace the fstab entry, which some OS updates reset
+- name: Remove the old fstab entry
   ansible.posix.mount:
-    src: //ayem/shared
     path: /mnt/shared
-    fstype: cifs
-    opts: "credentials=/etc/ayem-smb.cred,uid={{ ansible_facts['user_uid'] }},gid={{ ansible_facts['user_gid'] }},_netdev,nofail,x-systemd.automount"
-    state: mounted
+    state: absent_from_fstab
+  become: true
+
+- name: Install the mount units
+  ansible.builtin.template:
+    src: "samba.{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ samba_mount_unit }}.{{ item }}"
+    mode: "0644"
+  loop:
+    - mount
+    - automount
+  become: true
+
+# Automount, so boot doesn't wait for ayem and a missing share doesn't fail it
+- name: Enable the automount
+  ansible.builtin.systemd_service:
+    name: "{{ samba_mount_unit }}.automount"
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+
+# OS updates that read this directory discard the /etc changes it doesn't list
+- name: Check for the OS update keep list directory
+  ansible.builtin.stat:
+    path: /etc/atomic-update.conf.d
+  register: atomic_update_conf
+
+- name: Keep the mount through OS updates
+  ansible.builtin.copy:
+    content: |
+      /etc/ayem-smb.cred
+      /etc/systemd/system/{{ samba_mount_unit }}.mount
+      /etc/systemd/system/{{ samba_mount_unit }}.automount
+      /etc/systemd/system/remote-fs.target.wants/{{ samba_mount_unit }}.automount
+    dest: /etc/atomic-update.conf.d/samba-mount.conf
+    mode: "0644"
+  when: atomic_update_conf.stat.exists
   become: true
