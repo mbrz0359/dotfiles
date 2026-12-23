@@ -180,9 +180,63 @@ local function git_compare_ref()
   })
 end
 
+---@class snacks.image.Placement
+---@field hidden_no_wins? boolean set by fix_blank_images
+
+-- Fix images that stay blank when their buffer returns. Remove this when
+-- https://github.com/folke/snacks.nvim/pull/2964 is merged.
+local function fix_blank_images()
+  -- Snacks hides an image when no window shows its buffer, and does not show it
+  -- again. Undo only that hide: Snacks also hides an inline image on purpose,
+  -- while the cursor is on its line.
+  local placement = require("snacks.image.placement")
+  local update = placement.update
+  placement.update = function(self)
+    if self:ready() then
+      if #self:wins() == 0 then
+        self.hidden_no_wins = self.hidden_no_wins or not self.hidden
+      elseif self.hidden_no_wins then
+        self.hidden_no_wins = nil
+        self.hidden = false
+      end
+    end
+    return update(self)
+  end
+
+  -- The terminal can free an image that has no placements left, such as after
+  -- :bd, but Snacks does not send it again. Free it here and mark it as not
+  -- sent. This replaces the Snacks function, which also deletes the wrong
+  -- placement: it sends the loop index, not the placement's id.
+  require("snacks.image.image").del = function(self, pid)
+    local request = Snacks.image.terminal.request
+    for _, id in ipairs(pid and { pid } or vim.tbl_keys(self.placements)) do
+      if self.placements[id] then
+        request({ a = "d", d = "i", i = self.id, p = id })
+        self.placements[id] = nil
+      end
+    end
+    if self.sent and not next(self.placements) then
+      request({ a = "d", d = "I", i = self.id })
+      self.sent = false
+    end
+  end
+end
+
 return {
   {
     "folke/snacks.nvim",
+    init = function()
+      -- Before the first image: each image keeps the update function it starts with
+      vim.api.nvim_create_autocmd("User", {
+        pattern = "LazyLoad",
+        callback = function(ev)
+          if ev.data == "snacks.nvim" then
+            fix_blank_images()
+            return true
+          end
+        end,
+      })
+    end,
     keys = {
       { "<leader>gc", git_branches, desc = "Git Branches" },
       { "<leader>gC", git_compare_ref, desc = "Git Compare with Branch or Tag" },
