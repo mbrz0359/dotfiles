@@ -5,6 +5,7 @@ export ZSH_COMPDUMP="$ZSH/cache/.zcompdump-$HOST"
 
 ZSH_THEME="robbyrussell"
 ZVM_INIT_MODE=sourcing # fzf has to be loaded after zsh-vi-mode for it to work
+ZVM_PACKS=(switch) # Ctrl+a and Ctrl+x also switch words, such as true/false
 FZF_ALT_C_COMMAND="" # conflicts with vi-mode
 
 plugins=(
