@@ -40,8 +40,5 @@
 
 - name: Install flatpaks
   community.general.flatpak:
-    name: "{{ item }}"
-  loop: "{{ apps_flatpaks + apps_group_flatpaks }}"
-  register: flatpak_result # ansible-lint allows ignore_errors only with a register
-  ignore_errors: "{{ ansible_facts['architecture'] != 'x86_64' }}" # Not every flatpak is available on aarch64
+    name: "{{ apps_flatpaks + apps_group_flatpaks + apps_host_flatpaks }}"
   become: true

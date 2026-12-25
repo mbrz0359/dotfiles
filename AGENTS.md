@@ -7,6 +7,7 @@ Ansible playbook for my machines. **This repository is public on GitHub.** Treat
 - `local.yml`: one play per inventory group that has its own roles. `fedora` (parent of `desktop` and `work`) has the shared roles, then `desktop` adds its own, then `pi`, then `other` (non-Fedora hosts that get only a few roles). `work` has no play; add one when it needs a role the other Fedora hosts don't. Keep role lists alphabetical.
 - `hosts`: inventory. `ayem` is the Raspberry Pi. Hostnames match inventory names.
 - `group_vars/{all,fedora,desktop,work,pi}.yml`: variables, including inline vault-encrypted secrets.
+- `host_vars/<host>.yml`: variables for one host, e.g. `apps_host_flatpaks` for apps that the rest of its group can't install.
 - `backups/`: settings the playbook can't apply (see README.md). No role uses them.
 - `roles/<name>/tasks/main.yml`: one role per app or tool. Group differences are data, not task files: a role keeps the common list in `defaults/` (e.g. `apps_flatpaks`) and an empty `<role>_group_<list>` that `group_vars/<group>.yml` fills. Files for one group or host are named after it (`files/zsh/<group|host>/`, `cli-tools-<group>.toml`), and a loop over `config_layers` (`group_vars/all.yml`) copies the ones that exist.
 

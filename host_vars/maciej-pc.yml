@@ -1,0 +1,3 @@
+---
+apps_host_flatpaks:
+  - tv.plex.PlexDesktop # No aarch64 build, so not for the whole group

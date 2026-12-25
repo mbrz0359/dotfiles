@@ -24,3 +24,6 @@ apps_flatpaks:
 
 # Extra flatpaks for a group, set in group_vars/<group>.yml
 apps_group_flatpaks: []
+
+# Extra flatpaks for a host, set in host_vars/<host>.yml
+apps_host_flatpaks: []
