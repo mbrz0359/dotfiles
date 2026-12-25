@@ -1,4 +1,7 @@
 ---
+- name: Extensions
+  ansible.builtin.import_tasks: extensions.yml
+
 - name: Preferences
   ansible.builtin.import_tasks: preferences.yml
 

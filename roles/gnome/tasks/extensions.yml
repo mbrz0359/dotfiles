@@ -1,0 +1,8 @@
+---
+- name: Install GNOME extensions
+  ansible.builtin.package:
+    name:
+      - gnome-shell-extension-appindicator
+      - gnome-shell-extension-blur-my-shell
+      - gnome-shell-extension-just-perfection
+  become: true
