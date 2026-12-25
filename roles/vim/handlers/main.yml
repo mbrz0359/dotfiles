@@ -4,6 +4,21 @@
   ansible.builtin.command: nvim --headless "+Lazy! restore" +qa
   changed_when: true
 
+# The parsers must match the plugin versions. mise exec puts the tree-sitter
+# CLI, which compiles them, on PATH, also under ansible-pull's service.
+- name: Update nvim treesitter parsers
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_facts['user_dir'] }}/.local/bin/mise"
+      - exec
+      - --
+      - nvim
+      - --headless
+      - "+luafile {{ ansible_facts['user_dir'] }}/.config/nvim/scripts/treesitter-update.lua"
+    chdir: "{{ ansible_facts['user_dir'] }}"
+  timeout: 1800
+  changed_when: true
+
 # nvim reads the compiled .spl file, not the .add word list the role copies
 - name: Compile nvim spell file
   ansible.builtin.command:

@@ -5,7 +5,8 @@
 # Run it on the desktop only: the other hosts restore the repo's lock file.
 # lazy.nvim updates a copy of the repo's config, as tests/nvim-headless does, so
 # the update follows the repo's plugin specs even when ~/.config/nvim is older.
-# The plugins in ~/.local/share/nvim/lazy change. Review the lock file diff,
+# The plugins in ~/.local/share/nvim/lazy change, and the treesitter parsers in
+# ~/.local/share/nvim/site are updated to match. Review the lock file diff,
 # commit it, then run the playbook: it copies the lock file to ~/.config/nvim.
 set -euo pipefail
 
@@ -64,3 +65,12 @@ jq -rn --slurpfile old "$config/lazy-lock.json" --slurpfile new "$tmp/config/nvi
     else "updated  \($k) \($from) -> \($to)" end'
 
 cp "$tmp/config/nvim/lazy-lock.json" "$config/lazy-lock.json"
+
+# A new nvim, so that the updated nvim-treesitter picks the parser versions
+echo "Updating the treesitter parsers" >&2
+if ! XDG_CONFIG_HOME=$tmp/config XDG_STATE_HOME=$tmp/state \
+  timeout 1200 nvim --headless -i NONE -c "luafile $config/scripts/treesitter-update.lua" >"$tmp/log" 2>&1; then
+  sed 's/\x1b\[[0-9;]*m//g' "$tmp/log" >&2
+  echo "The plugins and lazy-lock.json are updated, but the parser update failed: run :TSUpdate in nvim" >&2
+  exit 1
+fi

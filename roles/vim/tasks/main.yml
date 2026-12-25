@@ -43,7 +43,9 @@
     src: "nvim/lazy-lock.json"
     dest: "{{ ansible_facts['user_dir'] }}/.config/nvim/"
     mode: "0644"
-  notify: Update nvim plugins
+  notify:
+    - Update nvim plugins
+    - Update nvim treesitter parsers
 
 - name: Copy nvim spell file
   ansible.builtin.copy:
